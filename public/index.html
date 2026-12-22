@@ -2,7 +2,7 @@
 <title>Remi Joker Banting</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Alfa+Slab+One&family=Pacifico&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Alfa+Slab+One&family=Pacifico&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media=\'all\'">
 <style>
 /* Layout: panggung tetap 800x430 (layar mendatar) yang diskalakan ke layar; di HP tegak panggung diputar 90° */
 :root{
@@ -1554,7 +1554,8 @@ function splashHTML(logo){
 <div class="lg">${logo}</div><div class="by">dibuat oleh<b>MAPR</b></div><div class="dt"><i></i><i></i><i></i></div></div>`;
 }
 function showSplash(){
-  if(window.REMI_SPLASHED||!document.body)return;window.REMI_SPLASHED=1;const qk=!!window.REMI_SPLASH_QUICK;
+  if(window.REMI_SPLASH_QUICK&&!window.REMI_SPLASHED){window.REMI_SPLASHED=1;const v=document.getElementById('vp')||document.body;if(v.animate)v.animate([{opacity:0},{opacity:1}],{duration:450,easing:'ease-out'});return;}
+  if(window.REMI_SPLASHED||!document.body)return;window.REMI_SPLASHED=1;const qk=false;
   const w=document.createElement('div');w.innerHTML=splashHTML(logoSVG().replace(/ width="300" height="150"/,''));const el=w.firstElementChild;if(qk)el.querySelectorAll('.lg,.by,.dt').forEach(x=>x.style.animation='none');document.body.appendChild(el);
   const go=()=>{if(!el.isConnected)return;el.style.opacity='0';setTimeout(()=>el.remove(),650);};
   el.addEventListener('pointerdown',go);setTimeout(go,qk?350:2600);
