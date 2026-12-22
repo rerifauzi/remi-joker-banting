@@ -1452,7 +1452,7 @@ function olSend(m){if(ONLINE&&ONLINE.ws&&ONLINE.ws.readyState===1)ONLINE.ws.send
 function olConnect(first){
   if(ONLINE&&ONLINE.ws&&ONLINE.ws.readyState<=1){if(first)first();return;}
   ONLINE=ONLINE||{open:true};
-  const ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws');ONLINE.ws=ws;
+  const ws=new WebSocket(window.REMI_SERVER?window.REMI_SERVER+'/ws':(location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws');ONLINE.ws=ws;
   ws.onopen=()=>{ONLINE.retry=0;const sv=olLoad();if(first)first();else if(sv&&sv.code&&sv.token)olSend({t:'rejoin',code:sv.code,token:sv.token});};
   ws.onmessage=e=>{let m;try{m=JSON.parse(e.data);}catch(_){return;}olMsg(m);};
   ws.onclose=()=>{if(!ONLINE||ONLINE.closing)return;ONLINE.retry=(ONLINE.retry||0)+1;if(ONLINE.inGame||ONLINE.room){err('Koneksi terputus, menyambung ulang…');setTimeout(()=>{if(ONLINE&&!ONLINE.closing){ONLINE.ws=null;olConnect();}},Math.min(5000,800*ONLINE.retry));}};
