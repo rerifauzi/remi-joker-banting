@@ -256,7 +256,12 @@ function pickStarter(){
 const DEALPOS={x:400,y:190};
 function dealDest(p,i){if(p!==0)return PPOS[p];const a=fanAngle(i,7)*Math.PI/180;return{x:400+846*Math.sin(a),y:1152-846*Math.cos(a)};}
 function startDeal(){
-  clearTimeout(timer);dealState={n:[0,0,0,0]};render();sfx('shuffle');
+  clearTimeout(timer);const ds={n:[0,0,0,0]};dealState=ds;render();
+  const raf=window.requestAnimationFrame||(f=>setTimeout(f,16));
+  raf(()=>raf(()=>setTimeout(()=>{if(dealState===ds)dealGo();},350)));
+}
+function dealGo(){
+  sfx('shuffle');
   const STEP=230*SPD();let k=0;
   for(let r=0;r<7;r++)for(let j=0;j<4;j++){
     const p=(S.starter+3*j)%4,idx=r,delay=k*STEP;k++;
