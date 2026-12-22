@@ -1548,8 +1548,19 @@ function olGame(a){
   if(a==='new'||a==='lobby'||a.startsWith('lob:'))return true;
   return false;
 }
+function splashHTML(logo){
+  return `<div id="splash" style="position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 42%,#2F9A5C 0%,#17663A 50%,#0B2E1A 100%);font-family:Nunito,Arial,sans-serif;transition:opacity .6s ease">
+<style>@keyframes spIn{from{opacity:0;transform:scale(.82) translateY(10px)}to{opacity:1;transform:none}}@keyframes spUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}@keyframes spDot{0%,80%,100%{opacity:.25;transform:scale(.8)}40%{opacity:1;transform:scale(1)}}#splash .lg{width:min(62vw,96vh);animation:spIn .9s cubic-bezier(.2,.8,.2,1) both}#splash .lg svg,#splash .lg img{width:100%;height:auto;display:block}#splash .by{margin-top:3vh;color:#CFE3D6;font-size:max(13px,2.6vmin);letter-spacing:.25em;text-transform:uppercase;animation:spUp .7s .6s ease-out both}#splash .by b{display:block;margin-top:.5vh;text-align:center;color:#FFD34D;font-size:max(22px,5vmin);font-weight:900;letter-spacing:.3em;text-shadow:0 2px 0 #11251A}#splash .dt{display:flex;gap:8px;margin-top:4vh;animation:spUp .5s 1s both}#splash .dt i{width:8px;height:8px;border-radius:50%;background:#FFD34D;animation:spDot 1.2s infinite}#splash .dt i:nth-child(2){animation-delay:.2s}#splash .dt i:nth-child(3){animation-delay:.4s}</style>
+<div class="lg">${logo}</div><div class="by">dibuat oleh<b>MAPR</b></div><div class="dt"><i></i><i></i><i></i></div></div>`;
+}
+function showSplash(){
+  if(window.REMI_SPLASHED||!document.body)return;window.REMI_SPLASHED=1;const qk=!!window.REMI_SPLASH_QUICK;
+  const w=document.createElement('div');w.innerHTML=splashHTML(logoSVG().replace(/ width="300" height="150"/,''));const el=w.firstElementChild;if(qk)el.querySelectorAll('.lg,.by,.dt').forEach(x=>x.style.animation='none');document.body.appendChild(el);
+  const go=()=>{if(!el.isConnected)return;el.style.opacity='0';setTimeout(()=>el.remove(),650);};
+  el.addEventListener('pointerdown',go);setTimeout(go,qk?350:2600);
+}
 function start(d){
-  loadSet();loadStats();
+  loadSet();loadStats();try{showSplash();}catch(e){}
   if(window.REMI_ONLINE&&olLoad()){lobby=true;layout();render();olConnect();return;}
   if(d&&d.players){S=d;if(S.dseq==null)S.dseq=100;}else{lobby=true;layout();render();return;}
   if(!S.sel)S.sel=[];if(S.autoSort==null)S.autoSort=true;
