@@ -33,6 +33,15 @@ body{background:#0B1712;color:var(--ink);font-family:var(--font-ui);-webkit-user
 #chatp .in{display:flex;gap:6px}
 #chatp input{flex:1;min-width:0;height:36px;border-radius:10px;border:1px solid #3E5D4B;background:#0A140F;color:#fff;padding:0 10px;font:700 14px Nunito,Arial,sans-serif;-webkit-user-select:text;user-select:text}
 #chatp .snd{background:linear-gradient(#F7C35A,#E39A1C);color:#3A2405;padding:0 14px;height:36px}
+#chatp .fk{flex:1;height:36px;border-radius:10px;border:1px solid #3E5D4B;background:#0A140F;color:#7F9A89;text-align:left;padding:0 10px;font:700 14px Nunito,Arial,sans-serif}
+#chatbar{position:fixed;left:0;right:0;bottom:0;z-index:10000;background:#0E1B14;border-top:2px solid #C9A44C;padding:8px 10px calc(8px + env(safe-area-inset-bottom));box-sizing:border-box;font-family:Nunito,Arial,sans-serif;color:#E4F1E9;touch-action:auto;box-shadow:0 -6px 20px rgba(0,0,0,.6)}
+#chatbar .ls{font-size:15px;line-height:1.35;max-height:72px;overflow:hidden;margin-bottom:6px;display:flex;flex-direction:column;justify-content:flex-end}
+#chatbar .ls b{color:#FFD34D}#chatbar .ls .me b{color:#8FD3A8}
+#chatbar .rw{display:flex;gap:8px;align-items:center}
+#chatbar input{flex:1;min-width:0;height:46px;border-radius:12px;border:2px solid #C9A44C;background:#000;color:#fff;padding:0 14px;font:700 18px Nunito,Arial,sans-serif;-webkit-user-select:text;user-select:text;outline:none}
+#chatbar button{height:46px;border:0;border-radius:12px;font:900 16px Nunito,Arial,sans-serif;cursor:pointer}
+#chatbar .snd{background:linear-gradient(#F7C35A,#E39A1C);color:#3A2405;padding:0 18px}
+#chatbar .x{background:#2B4537;color:#E4F1E9;width:46px;font-size:18px}
 #chatp .qk{display:flex;flex-wrap:wrap;gap:5px}
 #chatp .qk button{background:#2B4537;color:#E4F1E9;padding:5px 9px}
 #chatp .em{display:flex;justify-content:space-between}
@@ -1206,7 +1215,7 @@ function patchScene(root,h){
 function render(){
   if(typeof document==='undefined'||!document.getElementById)return;
   const st_=document.getElementById('scene');if(!st_)return;
-  if(lobby||!(ONLINE&&ONLINE.inGame))chatClose();
+  if(lobby||!(ONLINE&&ONLINE.inGame)){chatClose();chatBarClose();}
   if(drag||(sdrag&&sdrag.moved)){needRender=true;return;}
   if(ONLINE&&ONLINE.inGame&&S&&S.players&&!lobby){const k=S.players[0].hand.join(',');if(k!==ONLINE.lastOrder){ONLINE.lastOrder=k;olSend({t:'order',hand:S.players[0].hand});}}
   if(lobby){st_.innerHTML=lobbyHTML()+(showSet?settingsHTML():'')+(ONLINE&&ONLINE.open?olHTML():'')+(flash?`<div class="a toast" role="alert">${flash}</div>`:'');st_.querySelectorAll('.ov>.dlg').forEach(sd=>{sd.style.flexShrink='0';const sc=Math.min(1,414/sd.offsetHeight);if(sc<1)sd.style.transform=`scale(${sc.toFixed(3)})`;});return;}
@@ -1499,30 +1508,45 @@ function chatIn(m){
   if(!ONLINE)return;const c={from:m.from,name:m.name,text:m.text,ts:m.ts};if(chatMuted(c))return;
   ONLINE.chat=(ONLINE.chat||[]).concat(c).slice(-40);
   BUB[c.from]={name:c.name,text:c.text,until:Date.now()+4500};setTimeout(render,4600);
-  if(!document.getElementById('chatp')&&c.from!==0)ONLINE.unread=(ONLINE.unread||0)+1;
-  if(c.from!==0)sfx('tick');chatPanelUpd();render();
+  if(!document.getElementById('chatp')&&!document.getElementById('chatbar')&&c.from!==0)ONLINE.unread=(ONLINE.unread||0)+1;
+  if(c.from!==0)sfx('tick');chatPanelUpd();chatBarUpd();render();
 }
 function chatSend(t){t=String(t||'').replace(/\s+/g,' ').trim().slice(0,100);if(!t)return false;olSend({t:'chat',text:t});return true;}
 function chatClose(){const e=document.getElementById('chatp');if(e)e.remove();}
+function chatBarClose(){const b=document.getElementById('chatbar');if(b){const i=b.querySelector('input');if(i)i.blur();b.remove();}}
+function chatBarUpd(){const b=document.getElementById('chatbar');if(!b)return;const l=(ONLINE.chat||[]).slice(-3);
+  b.querySelector('.ls').innerHTML=l.map(c=>`<div class="${c.from===0?'me':''}"><b>${c.from===0?'Anda':escH(c.name)}:</b> ${escH(c.text)}</div>`).join('');}
+function chatBar(){
+  if(document.getElementById('chatbar'))return;ONLINE.unread=0;
+  const b=document.createElement('div');b.id='chatbar';
+  b.innerHTML=`<div class="ls" aria-live="polite"></div><div class="rw"><input maxlength="100" placeholder="Tulis pesan…" enterkeyhint="send" autocomplete="off"><button class="snd">Kirim</button><button class="x" aria-label="Tutup">✕</button></div>`;
+  const inp=b.querySelector('input');let closing=null;
+  const send=()=>{if(chatSend(inp.value))inp.value='';inp.focus();};
+  b.querySelector('.snd').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();send();});
+  b.querySelector('.x').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();chatBarClose();});
+  ['pointerdown','pointerup','pointermove','click'].forEach(t=>b.addEventListener(t,e=>e.stopPropagation()));
+  inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();send();}});
+  inp.addEventListener('blur',()=>{closing=setTimeout(()=>{if(document.activeElement!==inp)chatBarClose();},250);});
+  inp.addEventListener('focus',()=>clearTimeout(closing));
+  document.body.appendChild(b);chatBarUpd();inp.focus();render();
+}
 function chatToggle(){
   if(document.getElementById('chatp'))return chatClose();
   const st=document.getElementById('stage');if(!st)return;ONLINE.unread=0;
   const el=document.createElement('div');el.id='chatp';el.setAttribute('role','dialog');el.setAttribute('aria-label','Obrolan');
   el.innerHTML=`<div class="hd">Obrolan<button class="x" data-c="x" aria-label="Tutup">✕</button></div>
-<div class="in"><input maxlength="100" placeholder="Tulis pesan…" enterkeyhint="send"><button class="snd" data-c="s">Kirim</button></div>
+<div class="in"><button class="fk" data-c="t">✏️ Tulis pesan…</button></div>
 <div class="qk">${QUICK.map((q,i)=>`<button data-c="q${i}">${q}</button>`).join('')}</div>
 <div class="em">${EMO.map((q,i)=>`<button data-c="e${i}" aria-label="${q}">${q}</button>`).join('')}</div>
 <div class="lg" aria-live="polite"></div><div class="mu"></div>`;
-  const inp=el.querySelector('input');
   el.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('[data-c]');if(!b)return;const c=b.dataset.c;sfx('click');
     if(c==='x')return chatClose();
-    if(c==='s'){if(chatSend(inp.value)){inp.value='';}inp.focus();return;}
+    if(c==='t'){chatClose();return chatBar();}
     if(c[0]==='q'){chatSend(QUICK[+c.slice(1)]);return chatClose();}
     if(c[0]==='e'){chatSend(EMO[+c.slice(1)]);return chatClose();}
     if(c[0]==='m'){const n=b.dataset.n;ONLINE.mute=ONLINE.mute||{};ONLINE.mute[n]=!ONLINE.mute[n];if(ONLINE.mute[n]){ONLINE.chat=(ONLINE.chat||[]).filter(x=>x.from===0||x.name!==n);}chatPanelUpd();}
   });
   ['pointerdown','pointerup','pointermove'].forEach(t=>el.addEventListener(t,e=>e.stopPropagation()));
-  inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();if(chatSend(inp.value))inp.value='';}});
   st.appendChild(el);chatPanelUpd();render();
 }
 function chatPanelUpd(){
