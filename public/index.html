@@ -552,7 +552,11 @@ function handValue(i){
   return abv+laid.reduce((t,m)=>t+m.val,0)+hg.reduce((t,g)=>t+g.val,0)-left.reduce((t,id)=>t+handPen(id),0)+(P.pen||0);
 }
 function goEnd(info){
-  if(globalThis.__server){for(let q=0;q<4;q++)if(isHum(q)&&!(info&&info.closer===q))autoBestP(q);return endRound(info);}
+  if(globalThis.__server){
+    const tt0=!!(info&&/Tutup tangan/.test(info.kind)),need=[0,1,2,3].filter(q=>isHum(q)&&!(info&&info.closer===q)&&S.players[q].hand.length);
+    if(!tt0&&S.anyTook&&need.length){clearTimeout(timer);S.phase='arrange';S.pendingClose={info,need};S.sel=[];render();return;}
+    for(let q=0;q<4;q++)if(isHum(q)&&!(info&&info.closer===q))autoBestP(q);return endRound(info);
+  }
   const tt=!!(info&&/Tutup tangan/.test(info.kind));
   if(typeof document==='undefined'||!document.getElementById||globalThis.__auto||tt||!S.anyTook||(info&&info.closer===0)||!S.players[0].hand.length)return endRound(info);
   clearTimeout(timer);S.phase='arrange';S.pendingClose={info};S.sel=[];S.target=null;
@@ -560,6 +564,7 @@ function goEnd(info){
   save();render();
 }
 function autoBest0(){return autoBestP(0);}
+function finishArrange(){if(S.phase!=='arrange')return;const pc=S.pendingClose||{};S.pendingClose=null;for(let q=0;q<4;q++)if(isHum(q)&&!(pc.info&&pc.info.closer===q))autoBestP(q);S.phase='play';endRound(pc.info||null);}
 function autoBestP(q){
   const P=S.players[q],h=P.hand;if(h.length<3)return false;
   const pl=bestPlan([...h].sort((a,b)=>a-b),{maxCards:h.length,base:P.melds.some(isBase)});if(!pl||!pl.melds.length)return false;
@@ -1230,7 +1235,7 @@ function render(){
   }else if(yt&&S.phase==='play'){
     const canExt=takeMeldIdx()>=0&&S.sel.length&&S.sel.every(i=>(S.taken||[]).includes(i));
     if(!firstRound(0))h+=`<button class="pb blue" data-a="meld" ${S.sel.length<3&&!canExt?'disabled':''}>Turunkan${S.sel.length?` (${S.sel.length})`:''}</button>`;
-  }else if(S.phase==='arrange')h+=`<button class="pb gold" data-a="hitung" ${closingAnim?'disabled':''}>Hitung</button>`;
+  }else if(S.phase==='arrange'){const wt=ONLINE&&ONLINE.inGame&&(ONLINE.hit||(S.pendingClose&&S.pendingClose.info&&S.pendingClose.info.closer===0));h+=`<button class="pb gold" data-a="hitung" ${closingAnim||wt?'disabled':''}>${wt?'Menunggu…':'Hitung'}</button>`;}
   else h+=`<button class="pb dim" disabled>${ended?'Putaran selesai':'Giliran '+NAMES[S.turn]}</button>`;
   if(!ended&&S.phase!=='arrange'&&!(yt&&S.phase==='play')&&me.firstDone&&S.cekih&&!S.cekih[0]&&ckReadyCached())h+=`<button class="pb ck2" data-a="cekih">Cekih</button>`;
   {const hv=handValue(0),cn=closable.length>0;h+=`<div class="plate${cn?' can':''}"><span class="lbl">NILAI KARTU</span><b style="color:${hv>0?'#8BF0B0':hv<0?'#FF8A80':'#F4EBD0'}">${sgn(hv)}</b><i>${cn?'Bisa tutup!':`${plan.n}/${n} tersusun`}</i></div>`;}
@@ -1460,7 +1465,7 @@ function olMsg(m){
 }
 function olView(m){
   const old=S&&S.players?S:null,wasGame=ONLINE.inGame;
-  ONLINE.inGame=true;ONLINE.open=false;lobby=false;ONLINE.avs=m.avs;ONLINE.ready=m.ready||[];
+  ONLINE.inGame=true;ONLINE.open=false;lobby=false;if(m.S.phase!=='arrange')ONLINE.hit=false;ONLINE.avs=m.avs;ONLINE.ready=m.ready||[];
   m.names.forEach((n,i)=>{NAMES[i]=i===0?'Anda':n;});
   const v=m.S;
   if(old&&old.round===v.round&&old.players){
@@ -1486,8 +1491,9 @@ function olView(m){
     }else if(e.t==='cekih'){sfx('cekih');cekihPop(e.p,e.ct);}
   }
   if(dealt&&document.getElementById('fx')&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){startDeal();return;}
-  if(fxOk&&(S.phase==='roundEnd'||S.phase==='gameOver')&&S.summary&&S.summary.info&&old&&old.phase!=='roundEnd'&&old.phase!=='gameOver'){
-    closingAnim=true;dramaThrow(S.summary.info.closer);sfx('slide');sfx(S.phase==='gameOver'?'win':'tutup',1800*SPD());setTimeout(()=>{closingAnim=false;render();},2200*SPD());
+  const ci=S.phase==='arrange'?(S.pendingClose&&S.pendingClose.info):(S.summary&&S.summary.info);
+  if(fxOk&&ci&&(S.phase==='arrange'||S.phase==='roundEnd'||S.phase==='gameOver')&&old&&old.phase==='play'){
+    closingAnim=true;dramaThrow(ci.closer);sfx('slide');sfx(S.phase==='gameOver'?'win':'tutup',1800*SPD());setTimeout(()=>{closingAnim=false;render();},2200*SPD());
   }
   render();
 }
@@ -1527,7 +1533,8 @@ function olGame(a){
   if(a==='meld'){if(!S.sel.length)return true;olSend({t:'lay',ids:S.sel});S.sel=[];render();return true;}
   if(a==='cekih'){olSend({t:'cekih'});return true;}
   if(a==='next'){olSend({t:'next'});ONLINE.ready=ONLINE.ready||[];ONLINE.ready[0]=true;showKl=false;render();return true;}
-  if(a==='new'||a==='lobby'||a==='hitung'||a.startsWith('lob:'))return true;
+  if(a==='hitung'){if(S.phase==='arrange'&&!ONLINE.hit){ONLINE.hit=true;olSend({t:'hitung'});render();}return true;}
+  if(a==='new'||a==='lobby'||a.startsWith('lob:'))return true;
   return false;
 }
 function start(d){

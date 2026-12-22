@@ -12,7 +12,8 @@ const PORT = +process.env.PORT || 8080;
 const PUB = path.join(__dirname, 'public');
 const GAME_FILE = path.join(PUB, 'index.html');
 const TURN_MS = +process.env.TURN_MS || 45000;      // batas waktu giliran pemain manusia
-const NEXT_MS = +process.env.NEXT_MS || 25000;      // batas waktu menunggu "putaran berikutnya"
+const NEXT_MS = +process.env.NEXT_MS || 25000;
+const ARR_MS = +process.env.ARR_MS || 30000;       // waktu menyusun kartu saat lawan tutup      // batas waktu menunggu "putaran berikutnya"
 const DEAL_MS = +process.env.DEAL_MS || 9000;       // waktu animasi bagi kartu di layar pemain
 const ROOM_IDLE_MS = 10 * 60 * 1000;
 const AI_NAMES = ['Dewi', 'Budi', 'Sari', 'Ujang'];
@@ -45,7 +46,7 @@ function __extend(p,ids){const P=S.players[p],tk=S.taken||[];const mi=S.takeMeld
 module.exports={get S(){return S},HUM,NAMES,setSET:v=>{SET=v},newGame:c=>newGame(c),newRound:()=>newRound(),
  drawCard:p=>drawCard(p),takeWithPair:(p,i,pr)=>takeWithPair(p,i,pr),discardCard:(p,id,w)=>discardCard(p,id,w),layMeld:(p,ids)=>layMeld(p,ids),
  declareCekih:(p,ct)=>declareCekih(p,ct),cekihReady:(p,n)=>cekihReady(p,n),schedule:()=>schedule(),aiTurn:()=>aiTurn(),aiDiscard:p=>aiDiscard(p),
- firstRound:p=>firstRound(p),wouldClose:(p,id)=>__wouldClose(p,id),extend:(p,ids)=>__extend(p,ids),stop:()=>clearTimeout(timer),
+ firstRound:p=>firstRound(p),finishArrange:()=>finishArrange(),wouldClose:(p,id)=>__wouldClose(p,id),extend:(p,ids)=>__extend(p,ids),stop:()=>clearTimeout(timer),
  setOnR:f=>{__onR=f},takeEv:()=>{const e=__EV;__EV=[];return e;}};
 `;
 
@@ -96,7 +97,8 @@ function viewFor(room, seat) {
   v.stock = v.stock.map(() => -1);
   if (!v.revealed) { v.indicator = -1; v.jokerRank = null; }
   if (S.turn !== seat) { v.taken = null; v.takeMeld = null; }
-  delete v.tieSafe; delete v.pendingClose;
+  delete v.tieSafe;
+  if (v.pendingClose) v.pendingClose = { info: v.pendingClose.info ? { ...v.pendingClose.info, closer: r(v.pendingClose.info.closer) } : null };
   v.sel = []; v.target = null;
   return v;
 }
@@ -127,6 +129,7 @@ function armTurnTimer(room) {
   clearTimeout(room.turnT);
   const S = room.eng && room.eng.S; if (!S || !room.started) return;
   if ((S.phase === 'roundEnd') && !room.nextT) room.nextT = setTimeout(() => startNext(room), NEXT_MS);
+  if (S.phase === 'arrange' && !room.arrT) { room.hit = [false, false, false, false]; room.arrT = setTimeout(() => finishArr(room), ARR_MS); }
   if (S.phase !== 'draw' && S.phase !== 'play') return;
   if (!room.eng.HUM[S.turn]) return;
   const key = S.turn + '|' + S.phase + '|' + S.stock.length + '|' + S.discard.length;
@@ -141,6 +144,10 @@ function autoMove(room, key) {
   if (S.phase === 'draw') room.eng.aiTurn();
   else if (S.phase === 'play') room.eng.aiDiscard(p);
   broadcast(room);
+}
+function finishArr(room) {
+  clearTimeout(room.arrT); room.arrT = null; room.hit = [false, false, false, false];
+  if (room.eng.S.phase === 'arrange') { room.eng.finishArrange(); broadcast(room); }
 }
 function startNext(room) {
   clearTimeout(room.nextT); room.nextT = null;
@@ -252,6 +259,13 @@ function handle(ws, m) {
       E.declareCekih(seat, ct); if (fast && own && own.q != null) S.cekihAt[seat] = own.q;
       break;
     }
+    case 'hitung': {
+      if (S.phase !== 'arrange') return;
+      room.hit = room.hit || [false, false, false, false]; room.hit[seat] = true;
+      const need = ((S.pendingClose && S.pendingClose.need) || []).filter(q => room.seats[q] && room.seats[q].ws && room.seats[q].ws.readyState === 1);
+      if (need.every(q => room.hit[q])) return finishArr(room);
+      return;
+    }
     case 'next': {
       if (S.phase !== 'roundEnd' && S.phase !== 'gameOver') return;
       room.ready[seat] = true;
@@ -265,7 +279,7 @@ function handle(ws, m) {
 }
 const LEVELS = ['easy', 'medium', 'hard', 'vhard', 'legend'];
 function clean(n) { return String(n || 'Pemain').replace(/[<>&"']/g, '').trim().slice(0, 12) || 'Pemain'; }
-function closeRoom(room) { if (room.eng) room.eng.stop(); clearTimeout(room.turnT); clearTimeout(room.nextT); rooms.delete(room.code); }
+function closeRoom(room) { if (room.eng) room.eng.stop(); clearTimeout(room.turnT); clearTimeout(room.nextT); clearTimeout(room.arrT); rooms.delete(room.code); }
 
 setInterval(() => {
   const now = Date.now();
