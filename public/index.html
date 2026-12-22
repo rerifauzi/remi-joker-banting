@@ -955,10 +955,11 @@ function loadSet(){try{const t=localStorage.getItem(KEY+'-set');if(t){const d=JS
 function saveSet(){try{localStorage.setItem(KEY+'-set',JSON.stringify(SET));}catch(e){}}
 function avIdx(i){return ONLINE&&ONLINE.inGame&&ONLINE.avs?ONLINE.avs[i]:(SET.av[i]??i);}
 const avOf=i=>avatarSVG(avIdx(i)%AVS.length,72);
+const APPVER='22.12.4';
 let showAvPick=false;
 function settingsHTML(){
   if(showAvPick)return `<div class="a ov"><div class="dlg avp"><h2>Pilih avatar Anda</h2><div class="avg">${AVS.map((_,k)=>`<button class="sav${(SET.av[0]%AVS.length)===k?' on':''}" data-a="av:0:${k}" aria-label="Avatar ${k+1}">${avatarSVG(k,88)}</button>`).join('')}</div><button class="pb dim" data-a="avpick">Batal</button></div></div>`;
-  let h=`<div class="a ov"><div class="dlg setb"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><h2>Pengaturan</h2><button class="pb dim" data-a="settings">Selesai</button></div>`;
+  let h=`<div class="a ov"><div class="dlg setb"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><h2>Pengaturan <small style="font-size:13px;color:#8FB5A0;font-weight:800">versi ${APPVER}</small></h2><button class="pb dim" data-a="settings">Selesai</button></div>`;
   const cur=SET.level||'hard',row=(n,c)=>`<div class="srow"><span class="n">${n}</span><div class="sopts">${c}</div></div>`;
   h+=row('Target',[300,500,700].map(t=>`<button class="pb ${(+SET.target||700)===t?'gold':'dim'}" data-a="tg:${t}">±${t}</button>`).join(''));
   h+=row('Level',Object.entries(LEVELS).map(([k,v])=>`<button class="pb ${cur===k?'gold':'dim'}" data-a="lv:${k}">${v.n}</button>`).join(''));
@@ -1398,6 +1399,7 @@ function render(){
   if(showKl)h+=klasemenHTML();
   if(ended&&!showKl&&!closingAnim)h+=summaryHTML();
   patchScene(st_,h);
+  if(!drag){const z=document.getElementById('cz');if(z){if(!z.hidden)z.hidden=true;z.classList.remove('on');}const d=document.getElementById('dz');if(d)d.classList.remove('on');}
   st_.querySelectorAll('.ov>.dlg').forEach(sd=>{if(sd.classList.contains('kls'))return;sd.style.flexShrink='0';const hh=sd.offsetHeight,sc=Math.min(1,414/hh);if(sc<1)sd.style.transform=`scale(${sc.toFixed(3)})`;});
   try{smoothAfter(st_);}catch(e){}
   if(showKl)klApply();
@@ -1562,7 +1564,8 @@ function smoothAfter(root){
   }
   lastOvKey=ovKey;
 }
-function onUp(e){
+function czOff(){const z=document.getElementById('cz');if(z){z.hidden=true;z.classList.remove('on');}}
+function onUp(e){czOff();
   if(kdrag&&e.pointerId===kdrag.pid){const mv=kdrag.moved;kdrag=null;if(mv){noClick=true;setTimeout(()=>{noClick=false;},350);}return;}
   if(sdrag&&e.pointerId===sdrag.pid){const mv=sdrag.moved;sdrag=null;if(mv){noClick=true;setTimeout(()=>{noClick=false;},350);render();}return;}
   if(!drag||e.pointerId!==drag.pid)return;
@@ -1584,7 +1587,7 @@ function onUp(e){
   }
   render();
 }
-function onCancel(e){if(sdrag&&e.pointerId===sdrag.pid)sdrag=null;if(drag&&e.pointerId===drag.pid){const el=drag.el;RETURN={id:drag.id,x:parseFloat(el.style.left)||365,y:parseFloat(el.style.top)||268};drag=null;render();}}
+function onCancel(e){czOff();if(sdrag&&e.pointerId===sdrag.pid)sdrag=null;if(drag&&e.pointerId===drag.pid){const el=drag.el;RETURN={id:drag.id,x:parseFloat(el.style.left)||365,y:parseFloat(el.style.top)||268};drag=null;render();}}
 
 /* ---------- simpan & mulai ---------- */
 function save(){if(ONLINE&&ONLINE.inGame)return;try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
