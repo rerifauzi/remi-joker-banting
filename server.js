@@ -73,6 +73,9 @@ function roomInfo(room, seat) {
 }
 function rotate(arr, seat) { const o = []; for (let i = 0; i < 4; i++) o[(i - seat + 4) % 4] = arr[i]; return o; }
 
+const BAD = ['anjing','anjir','bangsat','babi','kontol','memek','ngentot','entot','goblok','goblog','tolol','bego','asu','jancok','jancuk','kampret','bajingan','brengsek','pantek','perek','lonte','pelacur','keparat','tai','taik','idiot','fuck','shit','bitch'];
+const BAD_RE = new RegExp('\\b(' + BAD.join('|') + ')(nya|lah|mu|lu|an)?\\b', 'gi');
+function filterWords(t) { return t.replace(BAD_RE, w => w[0] + '*'.repeat(Math.max(2, w.length - 1))); }
 function send(ws, m) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(m)); }
 function sendRoom(room) { room.seats.forEach((s, i) => { if (s) send(s.ws, roomInfo(room, i)); }); }
 
@@ -196,6 +199,7 @@ function handle(ws, m) {
     const s = room.seats[seat]; if (s.ws && s.ws !== ws) { try { s.ws.close(); } catch (e) {} }
     s.ws = ws; ws.room = room; ws.seat = seat; room.touched = Date.now();
     send(ws, { t: 'token', code: room.code, token: s.token, seat });
+    send(ws, { t: 'chatlog', list: (room.chat || []).map(c => ({ from: (c.seat - seat + 4) % 4, name: c.name, text: c.text, ts: c.ts })) });
     syncHumans(room); sendRoom(room);
     if (room.started) { broadcast(room); room.eng.schedule(); }
     return;
@@ -209,6 +213,15 @@ function handle(ws, m) {
     if (seat === room.host) room.host = room.seats.findIndex(s => s);
     syncHumans(room); sendRoom(room);
     if (room.started) { room.eng.schedule(); broadcast(room); }
+    return;
+  }
+  if (m.t === 'chat') {
+    const s = room.seats[seat], now = Date.now(); if (!s) return;
+    if (s.lastChat && now - s.lastChat < 700) return; s.lastChat = now;
+    let text = String(m.text || '').replace(/\s+/g, ' ').trim().slice(0, 100); if (!text) return;
+    text = filterWords(text);
+    room.chat = (room.chat || []).concat({ seat, name: s.name, text, ts: now }).slice(-30);
+    room.seats.forEach((x, i) => { if (x) send(x.ws, { t: 'chat', from: (seat - i + 4) % 4, name: s.name, text, ts: now }); });
     return;
   }
   if (m.t === 'start') {

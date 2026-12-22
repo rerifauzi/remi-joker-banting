@@ -20,6 +20,27 @@ body{background:#0B1712;color:var(--ink);font-family:var(--font-ui);-webkit-user
 #fx{position:absolute;left:0;top:0;width:800px;height:430px;pointer-events:none;z-index:980}
 .bang{position:absolute;left:400px;top:118px;transform:translate(-50%,-50%);font-size:30px;font-weight:900;color:#FFD66B;letter-spacing:.04em;white-space:nowrap;text-shadow:0 3px 0 #7A4A00,0 0 18px rgba(255,200,80,.6);opacity:0}
 .fly{position:absolute;line-height:0;will-change:transform}
+.bub{position:absolute;z-index:60;max-width:230px;background:#FFFDF5;color:#1B2A21;border-radius:14px;padding:7px 12px;font:800 14px/1.25 Nunito,Arial,sans-serif;box-shadow:0 4px 10px rgba(0,0,0,.45);pointer-events:none;animation:bubIn .35s cubic-bezier(.2,1.4,.4,1) both;word-wrap:break-word}
+.bub b{display:block;font-size:11px;color:#2E7D4F;font-weight:900;margin-bottom:1px}
+.bub::after{content:'';position:absolute;width:12px;height:12px;background:#FFFDF5;transform:rotate(45deg);left:18px;top:-5px}
+.bub.dn::after{top:auto;bottom:-5px}.bub.rt::after{left:auto;right:18px}
+@keyframes bubIn{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+.chb .nb{position:absolute;right:-4px;top:-4px;min-width:20px;height:20px;border-radius:10px;background:#E53935;color:#fff;font:900 12px/20px Nunito,Arial;text-align:center;padding:0 4px;box-shadow:0 0 0 2px #0F1D16}
+#chatp{position:absolute;left:452px;top:62px;width:336px;height:352px;z-index:1000;display:flex;flex-direction:column;gap:7px;padding:10px;box-sizing:border-box;border-radius:16px;background:linear-gradient(#1D3327,#0E1B14);border:1.5px solid #C9A44C;box-shadow:0 10px 30px rgba(0,0,0,.6);font-family:Nunito,Arial,sans-serif;color:#E4F1E9;touch-action:auto}
+#chatp .hd{display:flex;align-items:center;justify-content:space-between;font-weight:900;font-size:16px;color:#FFD34D}
+#chatp button{font:800 13px Nunito,Arial,sans-serif;border:0;border-radius:10px;cursor:pointer}
+#chatp .x{background:#2B4537;color:#E4F1E9;width:30px;height:30px;font-size:16px}
+#chatp .in{display:flex;gap:6px}
+#chatp input{flex:1;min-width:0;height:36px;border-radius:10px;border:1px solid #3E5D4B;background:#0A140F;color:#fff;padding:0 10px;font:700 14px Nunito,Arial,sans-serif;-webkit-user-select:text;user-select:text}
+#chatp .snd{background:linear-gradient(#F7C35A,#E39A1C);color:#3A2405;padding:0 14px;height:36px}
+#chatp .qk{display:flex;flex-wrap:wrap;gap:5px}
+#chatp .qk button{background:#2B4537;color:#E4F1E9;padding:5px 9px}
+#chatp .em{display:flex;justify-content:space-between}
+#chatp .em button{background:none;font-size:22px;padding:0 2px;line-height:1}
+#chatp .lg{flex:1;min-height:0;overflow-y:auto;background:rgba(0,0,0,.25);border-radius:10px;padding:6px 8px;font-size:13px;line-height:1.35;touch-action:pan-y;-webkit-user-select:text;user-select:text}
+#chatp .lg div{margin:2px 0}#chatp .lg b{color:#FFD34D}#chatp .lg .me b{color:#8FD3A8}#chatp .lg .em0{color:#9DB5A6;font-style:italic}
+#chatp .mu{display:flex;gap:5px;align-items:center;font-size:12px;color:#9DB5A6;flex-wrap:wrap}
+#chatp .mu button{background:#2B4537;color:#E4F1E9;padding:3px 8px;font-size:12px}#chatp .mu button.on{background:#7A2B2B}
 #stage{position:absolute;left:0;top:0;width:800px;height:430px;transform-origin:0 0}
 .a{position:absolute}
 button{font-family:var(--font-ui);cursor:pointer;border:0;color:inherit}
@@ -1185,6 +1206,7 @@ function patchScene(root,h){
 function render(){
   if(typeof document==='undefined'||!document.getElementById)return;
   const st_=document.getElementById('scene');if(!st_)return;
+  if(lobby||!(ONLINE&&ONLINE.inGame))chatClose();
   if(drag||(sdrag&&sdrag.moved)){needRender=true;return;}
   if(ONLINE&&ONLINE.inGame&&S&&S.players&&!lobby){const k=S.players[0].hand.join(',');if(k!==ONLINE.lastOrder){ONLINE.lastOrder=k;olSend({t:'order',hand:S.players[0].hand});}}
   if(lobby){st_.innerHTML=lobbyHTML()+(showSet?settingsHTML():'')+(ONLINE&&ONLINE.open?olHTML():'')+(flash?`<div class="a toast" role="alert">${flash}</div>`:'');st_.querySelectorAll('.ov>.dlg').forEach(sd=>{sd.style.flexShrink='0';const sc=Math.min(1,414/sd.offsetHeight);if(sc<1)sd.style.transform=`scale(${sc.toFixed(3)})`;});return;}
@@ -1198,6 +1220,7 @@ function render(){
   h+=`<button class="a chip kl" data-a="klasemen" style="left:12px;top:6px;width:178px;height:50px;font-size:17px!important;justify-content:center;font-size:14px;font-weight:900"><svg width="18" height="16" viewBox="0 0 18 16" aria-hidden="true"><path d="M2 15V9H6V15M7 15V3H11V15M12 15V6H16V15" stroke="#F3D27A" stroke-width="1.8" fill="none" stroke-linejoin="round"/></svg>Klasemen</button>`;
   h+=`<div class="a chip" style="left:546px;top:6px;width:186px;height:50px;justify-content:center;flex-direction:column;gap:0;line-height:1.15"><div style="font-size:15.5px;font-weight:800">Ronde ${S.ronde||1} · Putaran ${S.round}</div><div style="font-size:12.5px;color:var(--muted);font-weight:700">Target ±${S.goal||700} · ${LV().n}</div></div>`;
   h+=`<button class="a chip" data-a="menu" aria-label="Menu" aria-expanded="${menuOpen}" style="left:738px;top:6px;width:50px;height:50px;justify-content:center;padding:0"><svg width="20" height="16" viewBox="0 0 20 16"><path d="M2 2H18M2 8H18M2 14H18" stroke="#E4F1E9" stroke-width="2.2" stroke-linecap="round"/></svg></button>`;
+  if(ONLINE&&ONLINE.inGame){const ur=ONLINE.unread||0;h+=`<button class="a chip chb" data-a="ol:chat" aria-label="Obrolan${ur?`, ${ur} pesan baru`:''}" style="left:196px;top:6px;width:50px;height:50px;justify-content:center;padding:0"><svg width="24" height="22" viewBox="0 0 24 22" aria-hidden="true"><path d="M4 2H20A2.5 2.5 0 0 1 22.5 4.5V13A2.5 2.5 0 0 1 20 15.5H11L6 20V15.5H4A2.5 2.5 0 0 1 1.5 13V4.5A2.5 2.5 0 0 1 4 2Z" fill="#F3D27A"/><circle cx="7.5" cy="9" r="1.5" fill="#1B2A21"/><circle cx="12" cy="9" r="1.5" fill="#1B2A21"/><circle cx="16.5" cy="9" r="1.5" fill="#1B2A21"/></svg>${ur?`<span class="nb">${ur>9?'9+':ur}</span>`:''}</button>`;h+=bubblesHTML();}
   if(flash)h+=`<div class="a toast" role="alert">${flash}</div>`;
   /* lawan */
   const OP={1:[22,150],2:[266,32],3:[710,150]};
@@ -1462,6 +1485,55 @@ var ONLINE=null;
 const OLKEY=KEY+'-online';
 function olSave(o){try{localStorage.setItem(OLKEY,JSON.stringify(o));}catch(e){}}
 function olLoad(){try{return JSON.parse(localStorage.getItem(OLKEY)||'null');}catch(e){return null;}}
+const QUICK=['Ayo cepat! ⏱️','Mantap! 👍','Waduh… 😅','Hati-hati, cekih! 😄','Hahaha 😂','Sabar ya 🙏','Kartunya jelek 😩','Selamat! 🎉'],EMO=['👍','😂','😱','😅','😡','🙏','🔥','🎉'];
+const BUB={};
+function escH(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function chatMuted(c){return c.from!==0&&ONLINE.mute&&ONLINE.mute[c.name];}
+function bubblesHTML(){
+  const now=Date.now(),P={0:'left:330px;top:178px',1:'left:96px;top:128px',2:'left:356px;top:8px;',3:'right:96px;top:128px'};let h='';
+  for(const p of [0,1,2,3]){const b=BUB[p];if(!b||b.until<now)continue;
+    h+=`<div class="bub${p===0?' dn':''}${p===3?' rt':''}" style="${P[p]}${p===2?'':''}"><b>${p===0?'Anda':escH(b.name)}</b>${escH(b.text)}</div>`;}
+  return h;
+}
+function chatIn(m){
+  if(!ONLINE)return;const c={from:m.from,name:m.name,text:m.text,ts:m.ts};if(chatMuted(c))return;
+  ONLINE.chat=(ONLINE.chat||[]).concat(c).slice(-40);
+  BUB[c.from]={name:c.name,text:c.text,until:Date.now()+4500};setTimeout(render,4600);
+  if(!document.getElementById('chatp')&&c.from!==0)ONLINE.unread=(ONLINE.unread||0)+1;
+  if(c.from!==0)sfx('tick');chatPanelUpd();render();
+}
+function chatSend(t){t=String(t||'').replace(/\s+/g,' ').trim().slice(0,100);if(!t)return false;olSend({t:'chat',text:t});return true;}
+function chatClose(){const e=document.getElementById('chatp');if(e)e.remove();}
+function chatToggle(){
+  if(document.getElementById('chatp'))return chatClose();
+  const st=document.getElementById('stage');if(!st)return;ONLINE.unread=0;
+  const el=document.createElement('div');el.id='chatp';el.setAttribute('role','dialog');el.setAttribute('aria-label','Obrolan');
+  el.innerHTML=`<div class="hd">Obrolan<button class="x" data-c="x" aria-label="Tutup">✕</button></div>
+<div class="in"><input maxlength="100" placeholder="Tulis pesan…" enterkeyhint="send"><button class="snd" data-c="s">Kirim</button></div>
+<div class="qk">${QUICK.map((q,i)=>`<button data-c="q${i}">${q}</button>`).join('')}</div>
+<div class="em">${EMO.map((q,i)=>`<button data-c="e${i}" aria-label="${q}">${q}</button>`).join('')}</div>
+<div class="lg" aria-live="polite"></div><div class="mu"></div>`;
+  const inp=el.querySelector('input');
+  el.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('[data-c]');if(!b)return;const c=b.dataset.c;sfx('click');
+    if(c==='x')return chatClose();
+    if(c==='s'){if(chatSend(inp.value)){inp.value='';}inp.focus();return;}
+    if(c[0]==='q'){chatSend(QUICK[+c.slice(1)]);return chatClose();}
+    if(c[0]==='e'){chatSend(EMO[+c.slice(1)]);return chatClose();}
+    if(c[0]==='m'){const n=b.dataset.n;ONLINE.mute=ONLINE.mute||{};ONLINE.mute[n]=!ONLINE.mute[n];if(ONLINE.mute[n]){ONLINE.chat=(ONLINE.chat||[]).filter(x=>x.from===0||x.name!==n);}chatPanelUpd();}
+  });
+  ['pointerdown','pointerup','pointermove'].forEach(t=>el.addEventListener(t,e=>e.stopPropagation()));
+  inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();if(chatSend(inp.value))inp.value='';}});
+  st.appendChild(el);chatPanelUpd();render();
+}
+function chatPanelUpd(){
+  const el=document.getElementById('chatp');if(!el)return;
+  if(!ONLINE||!ONLINE.inGame)return chatClose();
+  const lg=el.querySelector('.lg'),list=ONLINE.chat||[];
+  lg.innerHTML=list.length?list.map(c=>`<div class="${c.from===0?'me':''}"><b>${c.from===0?'Anda':escH(c.name)}:</b> ${escH(c.text)}</div>`).join(''):'<div class="em0">Belum ada pesan. Sapa teman Anda!</div>';
+  lg.scrollTop=lg.scrollHeight;
+  const seats=(ONLINE.room&&ONLINE.room.seats)||[],others=seats.map((x,i)=>({x,i})).filter(o=>o.i!==0&&o.x&&o.x.human);
+  el.querySelector('.mu').innerHTML=others.length?'Bisukan: '+others.map(o=>{const n=o.x.name,on=ONLINE.mute&&ONLINE.mute[n];return `<button data-c="m${o.i}" data-n="${escH(n)}" class="${on?'on':''}" aria-pressed="${!!on}">${on?'🔇':'🔈'} ${escH(n)}</button>`;}).join(''):'';
+}
 function olSend(m){if(ONLINE&&ONLINE.ws&&ONLINE.ws.readyState===1)ONLINE.ws.send(JSON.stringify(m));}
 function olConnect(first){
   if(ONLINE&&ONLINE.ws&&ONLINE.ws.readyState<=1){if(first)first();return;}
@@ -1476,6 +1548,8 @@ function olMsg(m){
   if(m.t==='room'){ONLINE.room=m;if(!m.started){ONLINE.open=true;lobby=true;ONLINE.inGame=false;}render();return;}
   if(m.t==='gone'){olSave(null);ONLINE.room=null;ONLINE.inGame=false;if(!lobby){lobby=true;}render();return;}
   if(m.t==='err'){err(m.msg);return;}
+  if(m.t==='chat'){chatIn(m);return;}
+  if(m.t==='chatlog'){ONLINE.chat=(m.list||[]).filter(c=>!chatMuted(c));chatPanelUpd();return;}
   if(m.t==='view')olView(m);
 }
 function olView(m){
@@ -1524,6 +1598,7 @@ function olAct(a){
     return;
   }
   if(a==='ol:start'){olSend({t:'start'});return;}
+  if(a==='ol:chat'){chatToggle();return;}
   if(a==='ol:restart'){if(!confirmNew){confirmNew=true;return render();}confirmNew=false;menuOpen=false;olSend({t:'restart'});return render();}
   if(a==='ol:leave'){olSend({t:'leave'});olSave(null);if(ONLINE){ONLINE.room=null;ONLINE.inGame=false;ONLINE.open=true;}S=null;lobby=true;menuOpen=false;load();return render();}
 }
