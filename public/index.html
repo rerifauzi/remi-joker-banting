@@ -1297,15 +1297,18 @@ function lobGo(i){i=Math.max(0,Math.min(LOBC.length-1,i));if(i===LOBI)return;LOB
   const cs=document.querySelectorAll('.lcd');cs.forEach(el=>{if(el.animate)el.animate([{transform:`translateX(${LOBSHIFT*212}px)`},{transform:'none'}],{duration:320,easing:'cubic-bezier(.2,.8,.2,1)'});});}
 function hasSave(){try{const t=localStorage.getItem(KEY);if(!t)return false;const d=JSON.parse(t);return !!(d&&d.players&&d.phase!=='gameOver');}catch(e){return false;}}
 function patchScene(root,h){
-  if(root.__last===h&&root.childElementCount)return;root.__last=h;
+  if(!root.__mo&&window.MutationObserver){root.__mo=new MutationObserver(()=>{});root.__mo.observe(root,{subtree:true,childList:true,attributes:true,characterData:true});}
+  const dirty=new Set();
+  if(root.__mo)for(const r of root.__mo.takeRecords()){let n=r.target;if(n===root){if(r.type==='childList')continue;}while(n&&n.parentNode!==root)n=n.parentNode;if(n&&n!==root)dirty.add(n);}
+  if(root.__last===h&&root.childElementCount&&!dirty.size)return;root.__last=h;
   const tp=document.createElement('template');tp.innerHTML=h;
   const nw=[...tp.content.children],old=[...root.children],pool={};
-  old.forEach(n=>{const k=n.__h;if(k!=null&&k===n.__chk()){(pool[k]||(pool[k]=[])).push(n);}});
-  const want=nw.map(n=>{const k=n.outerHTML,l=pool[k];if(l&&l.length)return l.shift();n.__h=k;n.__st=n.getAttribute('style');n.__cn=n.childElementCount;n.__chk=chkNode;return n;});
+  old.forEach(n=>{const k=n.__h;if(k!=null&&!dirty.has(n)){(pool[k]||(pool[k]=[])).push(n);}});
+  const want=nw.map(n=>{const k=n.outerHTML,l=pool[k];if(l&&l.length)return l.shift();n.__h=k;return n;});
   const keep=new Set(want);old.forEach(n=>{if(!keep.has(n))n.remove();});
   want.forEach((n,i)=>{if(root.children[i]!==n)root.insertBefore(n,root.children[i]||null);});
+  if(root.__mo)root.__mo.takeRecords();
 }
-function chkNode(){return this.getAttribute('style')===this.__st&&this.childElementCount===this.__cn?this.__h:null;}
 function render(){
   if(typeof document==='undefined'||!document.getElementById)return;
   const st_=document.getElementById('scene');if(!st_)return;
