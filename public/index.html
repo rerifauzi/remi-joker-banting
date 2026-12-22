@@ -1327,9 +1327,27 @@ function klasemenHTML(){
   return h;
 }
 function title0(i){const t=title(i);return t?`<span class="tt2 ${t.c}">${t.ic}</span>`:'';}
+let NEXTCD=null;
+function nextCdOn(){
+  if(!S||S.phase!=='roundEnd'||closingAnim||showKl||lobby)return false;
+  if(ONLINE&&ONLINE.inGame&&ONLINE.ready&&ONLINE.ready[0])return false;return true;
+}
+function nextCdLabel(){
+  if(!nextCdOn())return'';const key=(S.ronde||1)+'|'+S.round;
+  if(!NEXTCD||NEXTCD.key!==key){NEXTCD={key,until:Date.now()+5000,t:setInterval(nextCdTick,250)};}
+  return ` (${Math.max(1,Math.ceil((NEXTCD.until-Date.now())/1000))})`;
+}
+function nextCdTick(){
+  const c=NEXTCD;if(!c)return;const key=S&&(S.ronde||1)+'|'+S.round;
+  if(!S||S.phase!=='roundEnd'||key!==c.key||(ONLINE&&ONLINE.inGame&&ONLINE.ready&&ONLINE.ready[0])){clearInterval(c.t);return;}
+  if(showKl||menuOpen||closingAnim||lobby){c.until=Math.max(c.until,Date.now()+3000);return;}
+  const left=c.until-Date.now(),b=document.querySelector('#scene [data-a="next"]');
+  if(left<=0){clearInterval(c.t);if(b&&!b.disabled)b.click();return;}
+  if(b&&!b.disabled){const n=Math.ceil(left/1000),txt=b.textContent.replace(/ \(\d\)$/,'')+` (${n})`;if(b.textContent!==txt)b.textContent=txt;}
+}
 function summaryHTML(){
   const sm=S.summary;
-  if(sm.void)return`<div class="a ov"><div class="dlg" style="width:340px;text-align:center"><h2 style="margin-bottom:14px">Tidak dihitung</h2><button class="pb gold" data-a="next" style="padding:0 22px;display:block;margin:0 auto">Putaran berikutnya</button></div></div>`;
+  if(sm.void)return`<div class="a ov"><div class="dlg" style="width:340px;text-align:center"><h2 style="margin-bottom:14px">Tidak dihitung</h2><button class="pb gold" data-a="next" style="padding:0 22px;display:block;margin:0 auto">Putaran berikutnya${nextCdLabel()}</button></div></div>`;
   const inf=sm.info;
   let title=inf?`${NAMES[inf.closer]} ${inf.closer===0?'menutup':'tutup'}`:'Tumpukan habis';
   let sub=inf?`${inf.kind}: ${sgn(inf.bonus)}.`:'Tidak ada yang tutup. Skor dihitung dari meja dan kartu sisa.';
@@ -1343,7 +1361,7 @@ function summaryHTML(){
     const tut=inf&&inf.closer===i?`<span class="pc">${cardSVG(inf.last,42,{out:'#E8A33A',jk:false})}<small style="color:#7CCB9A">+${inf.bonus}</small></span>`:'';
     h+=`<div class="sg"><span class="n">${title0(i)}${NAMES[i]}</span><span class="cl">${jadi.map(g=>grp(g,1)).join('')}</span><span class="cl">${left.length?grp(left):''}</span><span class="cl">${tut}${den.map(x=>`<span class="pc">${cardSVG(x.id,42,{out:'#E5675E'})}<small>−${x.v}<br><span style="color:var(--muted);font-weight:700">${x.k}</span></small></span>`).join('')}</span><span class="t ${r.total>=0?'pos':'neg'}">${sgn(r.total)}</span></div>`;
   });
-  h+=`<div style="display:flex;justify-content:center;margin-top:8px"><button class="pb gold" data-a="next" style="padding:0 22px" ${ONLINE&&ONLINE.inGame&&ONLINE.ready&&ONLINE.ready[0]?'disabled':''}>${ONLINE&&ONLINE.inGame&&ONLINE.ready&&ONLINE.ready[0]?'Menunggu pemain lain…':(S.phase==='gameOver'?'Ronde berikutnya':'Putaran berikutnya')}</button></div></div></div>`;
+  h+=`<div style="display:flex;justify-content:center;margin-top:8px"><button class="pb gold" data-a="next" style="padding:0 22px" ${ONLINE&&ONLINE.inGame&&ONLINE.ready&&ONLINE.ready[0]?'disabled':''}>${ONLINE&&ONLINE.inGame&&ONLINE.ready&&ONLINE.ready[0]?'Menunggu pemain lain…':(S.phase==='gameOver'?'Ronde berikutnya':'Putaran berikutnya'+nextCdLabel())}</button></div></div></div>`;
   return h;
 }
 function rulesHTML(){
