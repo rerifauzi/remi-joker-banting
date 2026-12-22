@@ -1212,8 +1212,9 @@ function render(){
   {
     const X0=240,VW=462,CW=64,STEP=dl>1?Math.min(32,(VW-CW)/(dl-1)):0;
     if(dl>1&&from>0)h+=`<div class="a" style="left:${X0+from*STEP}px;top:221px;width:${(dl-from-1)*STEP+CW}px;height:3px;border-radius:2px;background:var(--gold-soft);z-index:60"></div>`;
-    for(let i=0;i<(closingAnim?dl-1:dl);i++){const d=S.discard[i],inT=S.target!=null&&i>=S.target,isT=i===S.target;
-      h+=`<button class="a dc" data-d="${i}" aria-label="Buangan ${nm(d.id)} dari ${NAMES[d.by]}" style="left:${(X0+i*STEP).toFixed(1)}px;top:${isT?118:128}px;z-index:${5+i}${i===dl-1&&Date.now()<hideDiscUntil?';visibility:hidden':''}">${cardSVG(d.id,CW,{out:inT?'#E8A33A':null})}</button>`;}
+    const cinf=S.phase==='arrange'?(S.pendingClose&&S.pendingClose.info):((S.phase==='roundEnd'||S.phase==='gameOver')&&S.summary&&S.summary.info),closedLast=cinf&&dl&&S.discard[dl-1].id===cinf.last&&S.discard[dl-1].by===cinf.closer;
+    for(let i=0;i<(closingAnim?dl-1:dl);i++){const d=S.discard[i],inT=S.target!=null&&i>=S.target,isT=i===S.target,down=closedLast&&i===dl-1;
+      h+=`<button class="a dc" data-d="${i}" aria-label="${down?'Kartu tutup (tertutup)':`Buangan ${nm(d.id)} dari ${NAMES[d.by]}`}" style="left:${(X0+i*STEP).toFixed(1)}px;top:${isT?118:128}px;z-index:${5+i}${i===dl-1&&Date.now()<hideDiscUntil?';visibility:hidden':''}">${down?backSVG(CW):cardSVG(d.id,CW,{out:inT?'#E8A33A':null})}</button>`;}
   }
   lastDl=dl;
   /* tangan */
