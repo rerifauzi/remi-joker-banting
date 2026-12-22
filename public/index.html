@@ -128,7 +128,8 @@ button:focus-visible,.hc:focus-visible{outline:2px solid var(--gold-soft);outlin
 .lc .in{position:relative;height:100%;border-radius:13px;overflow:hidden;background:radial-gradient(ellipse at 50% 35%,#4A2A86,#24124A 70%);box-shadow:inset 0 0 0 2px rgba(0,0,0,.35);display:flex;flex-direction:column;align-items:center}
 .lc.blue .in{background:radial-gradient(ellipse at 50% 35%,#2A5FB8,#0F2558 70%)}
 .lc.teal .in{background:radial-gradient(ellipse at 50% 35%,#1F8A7A,#0B3B36 70%)}
-.lc h3{margin:12px 0 0;font-family:'Luckiest Guy',Impact,sans-serif;font-weight:400;font-size:25px;letter-spacing:.04em;line-height:1;text-align:center;color:#FFD34D;text-shadow:0 2px 0 #B36B12,0 4px 0 #6A3A06,0 6px 8px rgba(0,0,0,.6)}
+.lc{border:0;cursor:pointer;font:inherit;color:inherit;transition:transform .12s ease}.lc:active{transform:scale(.95)}.lc:focus-visible{outline:3px solid #FFD34D;outline-offset:3px}
+.lc h3{margin:0 0 14px;font-family:'Luckiest Guy',Impact,sans-serif;font-weight:400;font-size:19px;letter-spacing:.04em;line-height:1;text-align:center;color:#FFD34D;text-shadow:0 2px 0 #B36B12,0 4px 0 #6A3A06,0 6px 8px rgba(0,0,0,.6)}
 .lc .art{flex:1;display:flex;align-items:center;justify-content:center;width:100%}
 .lc .ds{font-size:12px;font-weight:800;color:#E8DCC0;text-align:center;padding:0 10px 10px;line-height:1.3}
 .lb{font-family:'Luckiest Guy',Impact,sans-serif;font-size:21px;letter-spacing:.05em;color:#fff;border:0;border-radius:12px;padding:9px 0 6px;width:150px;margin:0 0 12px;cursor:pointer;text-shadow:0 2px 0 rgba(0,0,0,.4);box-shadow:inset 0 2px 0 rgba(255,255,255,.45),0 4px 0 rgba(0,0,0,.35)}
@@ -1021,7 +1022,6 @@ function act(a){
   if(a==='klnext'){klPage=klPage+1;return render();}
   if(a==='settings'){showSet=!showSet;showAvPick=false;menuOpen=false;return render();}
   if(a==='lob:online')return err('Mode online segera hadir.');
-  if(a==='lob:new'&&hasSave()&&!confirmNew){confirmNew=true;sfx('click');clearTimeout(window._cn);window._cn=setTimeout(()=>{confirmNew=false;render();},3000);return render();}
   if(a==='lob:play'||a==='lob:new'){confirmNew=false;lobby=false;sfx('click');const fx=document.getElementById('fx');if(fx){fx.style.display='';}if(a==='lob:play'&&(S&&S.players||load())){if(SET.target&&S.phase!=='gameOver'&&S.scores.every(x=>Math.abs(x)<SET.target))S.goal=+SET.target;if(!S.sel)S.sel=[];render();schedule();if(S.turn!==0&&S.phase==='play')timer=setTimeout(()=>aiDiscard(S.turn),400);}else newGame();return;}
   if(a==='lobby'){menuOpen=false;confirmNew=false;clearTimeout(timer);save();lobby=true;const fx=document.getElementById('fx');if(fx){fx.style.display='none';fx.innerHTML='';}return render();}
   if(a==='stats'){showStat=!showStat;confirmReset=false;menuOpen=false;return render();}
@@ -1207,11 +1207,10 @@ function lobbyHTML(){
   const avs=[1,2,3].map((k,i)=>`<div style="position:absolute;left:${30+i*52}px;top:96px;border-radius:50%;box-shadow:0 0 0 2px #FFD34D,0 3px 6px rgba(0,0,0,.5)">${avatarSVG((SET.av[k]??k)%AVS.length,44)}</div>`).join('');
   const globe=`<svg width="104" height="104" viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="lg1" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#9FD8FF"/><stop offset=".6" stop-color="#2F86E0"/><stop offset="1" stop-color="#174E9E"/></radialGradient></defs><circle cx="50" cy="50" r="40" fill="url(#lg1)"/><path d="M30 28 Q40 22 48 30 Q44 40 34 42 Q26 38 30 28Z M56 46 Q68 40 74 52 Q70 66 60 70 Q54 60 56 46Z M38 60 Q46 58 48 66 Q42 74 36 70Z" fill="#5BD86A" opacity=".9"/><ellipse cx="50" cy="50" rx="40" ry="14" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.5"/><ellipse cx="50" cy="50" rx="16" ry="40" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.5"/><ellipse cx="38" cy="30" rx="10" ry="6" fill="#fff" opacity=".35"/></svg>`;
   const gear=`<svg width="100" height="100" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="lg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F4F7FA"/><stop offset="1" stop-color="#8A98A8"/></linearGradient></defs><g transform="translate(50 50)">${Array.from({length:8},(_,i)=>`<rect x="-7" y="-42" width="14" height="16" rx="3" fill="url(#lg2)" transform="rotate(${i*45})"/>`).join('')}<circle r="31" fill="url(#lg2)"/><circle r="31" fill="none" stroke="#5E6B7A" stroke-width="2"/><circle r="12" fill="#1F8A7A" stroke="#5E6B7A" stroke-width="3"/></g></svg>`;
-  const has=hasSave();
   return `<div class="a lob"><div class="ray"></div><div class="pat"></div>${logo}
-<div class="lc blue" style="left:62px"><div class="in"><h3>ONLINE</h3><div class="art">${globe}</div><div class="ds">Main bersama teman lewat internet</div>${window.REMI_ONLINE?'<button class="lb g" data-a="ol:open">MAIN</button>':'<button class="lb x" data-a="lob:online">SEGERA</button>'}</div></div>
-<div class="lc mid" style="left:290px"><div class="in"><h3>LAWAN<br>KOMPUTER</h3><div class="art"><div style="position:relative;width:200px;height:150px;${has?'transform:scale(.6);margin:-32px 0 -30px':''}">${fan}${avs}</div></div><div class="ds" style="padding-bottom:8px">Level ${(LEVELS[SET.level||'hard']||{}).n||''}</div><button class="lb g" data-a="lob:play">${has?'LANJUTKAN':'MAIN'}</button>${has?`<button class="lb o" data-a="lob:new">${confirmNew?'YAKIN?':'MULAI BARU'}</button>`:''}</div></div>
-<div class="lc teal" style="left:542px"><div class="in"><h3>PENGATURAN</h3><div class="art">${gear}</div><div class="ds">Level, kecepatan, suara, meja, avatar</div><button class="lb b" data-a="settings">BUKA</button></div></div>
+<button class="lc blue" style="left:62px" data-a="${window.REMI_ONLINE?'ol:open':'lob:online'}" aria-label="Online"><div class="in"><div class="art"><div class="sc" style="transform:scale(1.45)">${globe}</div></div><h3>ONLINE</h3></div></button>
+<button class="lc mid" style="left:290px" data-a="lob:new" aria-label="Lawan komputer"><div class="in"><div class="art"><div style="position:relative;width:200px;height:150px;margin-left:-14px">${fan}${avs}</div></div><h3>LAWAN KOMPUTER</h3></div></button>
+<button class="lc teal" style="left:542px" data-a="settings" aria-label="Pengaturan"><div class="in"><div class="art"><div class="sc" style="transform:scale(1.4)">${gear}</div></div><h3>PENGATURAN</h3></div></button>
 </div>`;
 }
 function hasSave(){try{const t=localStorage.getItem(KEY);if(!t)return false;const d=JSON.parse(t);return !!(d&&d.players&&d.phase!=='gameOver');}catch(e){return false;}}
