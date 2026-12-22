@@ -633,7 +633,7 @@ function schedule(){
   clearTimeout(timer);
   if(S.phase!=='draw')return;
   if(S.stock.length===0){timer=setTimeout(()=>{log('Tumpukan habis.');goEnd(null);},DELAY());return;}
-  let ex=0;if(!globalThis.__auto&&S.turn===3&&S.discard.length&&S.discard[S.discard.length-1].by===0&&S.cekih&&!S.cekih[0]&&S.players[0].firstDone&&typeof ckReadyCached==='function'&&ckReadyCached())ex=1800;
+  let ex=0;{const pv=(S.turn+1)%4,ld=S.discard[S.discard.length-1];if(!globalThis.__auto&&isHum(pv)&&ld&&ld.by===pv&&S.cekih&&!S.cekih[pv]&&S.players[pv].firstDone&&(globalThis.__server?cekihReady(pv,1):(pv===0&&typeof ckReadyCached==='function'&&ckReadyCached())))ex=1800;}
   if(!isHum(S.turn)||globalThis.__auto)timer=setTimeout(aiTurn,DELAY()+ex);
 }
 
@@ -961,7 +961,7 @@ function tryDiscard(id,close=false){
   if(!myTurn())return err('Tunggu giliran Anda.');
   if(S.phase!=='play')return err('Ambil kartu dulu sebelum membuang.');
   if(close&&!wouldClose(id))return err('Belum bisa tutup dengan kartu itu.');
-  if(ONLINE&&ONLINE.inGame){olSend({t:'disc',id,close});S.sel=[];return;}
+  if(ONLINE&&ONLINE.inGame){olSend({t:'disc',id,close});S.sel=[];const P0=S.players[0];if(P0.hand.includes(id)){P0.hand=P0.hand.filter(x=>x!==id);S.discard.push({id,by:0});ONLINE.lastOrder=P0.hand.join(',');}sfx('place');return;}
   const r=discardCard(0,id,close);
   if(r!==true)return err(r);
   sfx('place');
@@ -1244,7 +1244,7 @@ function render(){
   h+=`<div class="box me${S.turn===0&&!ended?' on':''}"><small>${S.cekih&&S.cekih[0]?`<span class="ckb2">${(S.cekihType||[])[0]==='depan'?'CEKIH DEPAN':'CEKIH'}</span> `:''}${title(0)?`<span class="tt2 ${title(0).c}">${title(0).ic}${title(0).t}</span> `:''}${S.turn===0&&!ended?'Giliran Anda':'Anda'}</small><b>${sgn(S.scores[0])}</b></div>`;
   h+=`<button class="sb${S.sortBy==='suit'?' on':''}" data-a="sort:suit" aria-label="Urutkan seri">${mini(['1','2','3'],[1,1,1])}</button><button class="sb${S.sortBy==='rank'?' on':''}" data-a="sort:rank" aria-label="Urutkan kartu sama">${mini(['7','7','7'],[0,1,0])}</button></div></div>`;
   /* lapisan atas */
-  if(menuOpen)h+=`<div class="a dlg menu">${ONLINE&&ONLINE.inGame?'<button data-a="ol:leave">Keluar meja</button>':`<button data-a="lobby">Menu utama</button><button data-a="new">${confirmNew?'Yakin? Ketuk lagi':'Main baru'}</button>`}<button data-a="menu">Tutup</button></div>`;
+  if(menuOpen)h+=`<div class="a dlg menu">${ONLINE&&ONLINE.inGame?`<button data-a="ol:leave">Keluar meja</button>${ONLINE.room&&ONLINE.room.seat===ONLINE.room.host?`<button data-a="ol:restart">${confirmNew?'Yakin? Ketuk lagi':'Main baru'}</button>`:''}`:`<button data-a="lobby">Menu utama</button><button data-a="new">${confirmNew?'Yakin? Ketuk lagi':'Main baru'}</button>`}<button data-a="menu">Tutup</button></div>`;
   if(showSet)h+=settingsHTML();
   if(showStat)h+=statsHTML();
   if(showRules)h+=`<div class="a ov" data-a="rules">${rulesHTML()}</div>`;
@@ -1505,10 +1505,11 @@ function olAct(a){
     const name=olName();if(!name)return err('Isi nama Anda dulu.');SET.olName=name;saveSet();
     const code=((document.getElementById('olCode')||{}).value||'').trim().toUpperCase();
     if(a==='ol:join'&&code.length!==4)return err('Kode meja terdiri dari 4 huruf.');
-    olConnect(()=>olSend(a==='ol:create'?{t:'create',name,av:SET.av[0]||0,level:SET.level||'hard',target:SET.target||700}:{t:'join',code,name,av:SET.av[0]||0}));
+    olConnect(()=>olSend(a==='ol:create'?{t:'create',name,av:SET.av[0]||0,level:SET.level||'hard',target:SET.target||700,speed:SET.speed||'normal'}:{t:'join',code,name,av:SET.av[0]||0}));
     return;
   }
   if(a==='ol:start'){olSend({t:'start'});return;}
+  if(a==='ol:restart'){if(!confirmNew){confirmNew=true;return render();}confirmNew=false;menuOpen=false;olSend({t:'restart'});return render();}
   if(a==='ol:leave'){olSend({t:'leave'});olSave(null);if(ONLINE){ONLINE.room=null;ONLINE.inGame=false;ONLINE.open=true;}S=null;lobby=true;menuOpen=false;load();return render();}
 }
 function olHTML(){

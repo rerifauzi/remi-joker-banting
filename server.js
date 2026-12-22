@@ -159,7 +159,7 @@ function startNext(room) {
 
 function startGame(room) {
   room.eng = makeEngine();
-  room.eng.setSET({ av: [0, 1, 2, 3], level: room.level, speed: process.env.SPEED || 'normal', sound: false, target: room.target });
+  room.eng.setSET({ av: [0, 1, 2, 3], level: room.level, speed: process.env.SPEED || room.speed || 'normal', sound: false, target: room.target });
   room.eng.setOnR(() => broadcast(room));
   syncHumans(room);
   room.started = true; room.ready = [false, false, false, false];
@@ -171,7 +171,7 @@ function startGame(room) {
 function handle(ws, m) {
   if (m.t === 'create') {
     const code = newCode(), token = crypto.randomBytes(12).toString('hex');
-    const room = { code, host: 0, seats: [null, null, null, null], started: false, level: LEVELS.includes(m.level) ? m.level : 'hard', target: [300, 500, 700].includes(+m.target) ? +m.target : 700, ready: [false, false, false, false], touched: Date.now() };
+    const room = { code, host: 0, seats: [null, null, null, null], started: false, level: LEVELS.includes(m.level) ? m.level : 'hard', target: [300, 500, 700].includes(+m.target) ? +m.target : 700, ready: [false, false, false, false], touched: Date.now(), speed: ['pelan', 'normal', 'cepat'].includes(m.speed) ? m.speed : 'normal' };
     room.seats[0] = { name: clean(m.name), av: (m.av | 0) % 6, ws, token };
     rooms.set(code, room); ws.room = room; ws.seat = 0;
     send(ws, { t: 'token', code, token, seat: 0 });
@@ -216,8 +216,9 @@ function handle(ws, m) {
     return startGame(room);
   }
   if (!room.started) return;
+  if (m.t === 'restart') { if (seat !== room.host) return; clearTimeout(room.nextT); room.nextT = null; clearTimeout(room.arrT); room.arrT = null; room.ready = [false, false, false, false]; room.eng.stop(); room.eng.newGame(); return broadcast(room); }
   const E = room.eng, S = E.S, my = S.turn === seat;
-  const fail = msg => send(ws, { t: 'err', msg });
+  const fail = msg => { send(ws, { t: 'err', msg }); broadcast(room); };
   switch (m.t) {
     case 'order': {
       const h = S.players[seat].hand, n = Array.isArray(m.hand) ? m.hand.map(x => x | 0) : [];
