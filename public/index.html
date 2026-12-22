@@ -137,12 +137,12 @@ body.lite .hc svg,body.lite .dc svg,body.lite .pile>svg,body.lite .chip,body.lit
 .lcd .ar{flex:1;display:flex;align-items:center;justify-content:center;width:100%}
 .lcd.on{box-shadow:0 0 0 3px rgba(255,236,150,.55),0 14px 28px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.7)}
 .bl3{position:absolute;left:0;right:0;top:-2px;display:none}
-.lcta{left:247px;top:358px;width:230px;height:56px;white-space:nowrap;border:0;border-radius:14px;cursor:pointer;font-family:'Luckiest Guy',Impact,sans-serif;font-size:22px;letter-spacing:.04em;color:#fff;background:linear-gradient(#7BE85A,#35B321 55%,#1E8A14);box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 5px 0 #136A0C,0 9px 16px rgba(0,0,0,.45);text-shadow:0 2px 0 #116008,0 0 2px #0A3A04;-webkit-text-stroke:.6px #0E5006}
+.lcta{left:227px;top:356px;width:270px;height:60px;white-space:nowrap;border:0;border-radius:14px;cursor:pointer;font-family:'Luckiest Guy',Impact,sans-serif;font-size:29px;letter-spacing:.04em;color:#fff;background:linear-gradient(#7BE85A,#35B321 55%,#1E8A14);box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 5px 0 #136A0C,0 9px 16px rgba(0,0,0,.45);text-shadow:0 2px 0 #116008,0 0 2px #0A3A04;-webkit-text-stroke:.6px #0E5006}
 .lcta:active{transform:translateY(3px);box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 2px 0 #136A0C,0 5px 10px rgba(0,0,0,.45)}
-.lar{top:364px;width:46px;height:46px;border:2px solid #E8B640;border-radius:50%;background:linear-gradient(#3F2A86,#1A1240);color:#FFE38A;font:900 32px/38px Nunito,Arial;box-shadow:0 4px 8px rgba(0,0,0,.4);cursor:pointer;z-index:30}.lar.l{left:186px}.lar.r{left:492px}
-.lsd{z-index:40;left:742px;top:84px;width:54px;display:flex;flex-direction:column;gap:8px}
-.lsb{width:54px;height:58px;border:2px solid #E8B640;border-radius:12px;background:linear-gradient(#3F8EF0,#1846A8);box-shadow:0 4px 8px rgba(0,0,0,.4),inset 0 2px 0 rgba(255,255,255,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;padding:0}
-.lsb span{font:900 10px Nunito,Arial,sans-serif;color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.4)}
+.lar{top:362px;width:50px;height:50px;border:2px solid #E8B640;border-radius:50%;background:linear-gradient(#3F2A86,#1A1240);color:#FFE38A;display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 4px 8px rgba(0,0,0,.4);cursor:pointer;z-index:30}.lar.l{left:170px}.lar.r{left:508px}
+.lsd{z-index:40;left:740px;top:76px;width:56px;display:flex;flex-direction:column;gap:8px}
+.lsb{width:56px;height:62px;border:2px solid #E8B640;border-radius:12px;background:linear-gradient(#3F8EF0,#1846A8);box-shadow:0 4px 8px rgba(0,0,0,.4),inset 0 2px 0 rgba(255,255,255,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;padding:0}
+.lsb span{font:900 12px Nunito,Arial,sans-serif;letter-spacing:-.3px;color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.4)}
 .lsb:active{transform:scale(.94)}
 .lob .pat{position:absolute;inset:0;opacity:.07;background-image:radial-gradient(circle at 20px 20px,#fff 2px,transparent 3px);background-size:40px 40px}
 .lob .ray{position:absolute;left:50%;top:44%;width:1200px;height:1200px;margin:-600px 0 0 -600px;background:repeating-conic-gradient(rgba(255,240,180,.06) 0 8deg,transparent 8deg 20deg);animation:lobspin 60s linear infinite}
@@ -1273,7 +1273,7 @@ function lobbyHTML(){
     const tt=c.t.map(t=>`<span>${t}</span>`).join('');
     cards+=`<button class="lcd ${c.c}${big?' on':''}" data-a="${big?lobAct(i):'lob:go:'+i}" data-li="${i}" aria-label="${c.t.join(' ')}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;z-index:${10-Math.abs(d)}"><div class="in"><div class="tt${c.t.length>1?'':' one'}">${tt}</div><div class="ar" style="${big?'':'transform:scale(.82)'}">${lobArt(c.k)}</div>${c.k==='online'?'<div class="bl3"><i>TEMAN</i><i>CHAT</i><i>SERU</i></div>':''}</div></button>`;});
   const cta=`<button class="a lcta" data-a="${lobAct(LOBI)}">${LOBC[LOBI].cta}</button>`;
-  const arr=`${LOBI>0?'<button class="a lar l" data-a="lob:prev" aria-label="Sebelumnya">‹</button>':''}${LOBI<LOBC.length-1?'<button class="a lar r" data-a="lob:next" aria-label="Berikutnya">›</button>':''}`;
+  const arr=`${LOBI>0?'<button class="a lar l" data-a="lob:prev" aria-label="Sebelumnya"><svg width="22" height="26" viewBox="0 0 22 26" aria-hidden="true"><path d="M15 4L6 13L15 22" fill="none" stroke="#FFE38A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>':''}${LOBI<LOBC.length-1?'<button class="a lar r" data-a="lob:next" aria-label="Berikutnya"><svg width="22" height="26" viewBox="0 0 22 26" aria-hidden="true"><path d="M7 4L16 13L7 22" fill="none" stroke="#FFE38A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>':''}`;
   return `<div class="a lob lob2">${prof}${logo}<div class="a lcar">${cards}</div>${arr}${cta}${side}</div>`;
 }
 function lobGo(i){i=Math.max(0,Math.min(LOBC.length-1,i));if(i===LOBI)return;LOBSHIFT=i-LOBI;LOBI=i;sfx('tick');render();
