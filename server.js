@@ -304,16 +304,23 @@ setInterval(() => {
 }, 60000);
 
 /* ---------- http + websocket ---------- */
+const GZ = new Map();
+function sendHtml(req, res, html, extra) {
+  const h = Object.assign({ 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', 'Vary': 'Accept-Encoding' }, extra);
+  if (/\bgzip\b/.test(req.headers['accept-encoding'] || '')) {
+    let z = GZ.get(html); if (!z) { GZ.clear(); z = require('zlib').gzipSync(html, { level: 9 }); GZ.set(html, z); }
+    h['Content-Encoding'] = 'gzip'; res.writeHead(200, h); return res.end(z);
+  }
+  res.writeHead(200, h); return res.end(html);
+}
 const server = http.createServer((req, res) => {
   const u = decodeURIComponent((req.url || '/').split('?')[0]);
   if (u === '/' || u === '/index.html') {
     const html = gameHtml.replace('<script>', '<script>window.REMI_ONLINE=true;</script><script>');
-    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
-    return res.end(html);
+    return sendHtml(req, res, html, {});
   }
   if (u === '/app.html') {
-    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', 'Access-Control-Allow-Origin': '*' });
-    return res.end(gameHtml);
+    return sendHtml(req, res, gameHtml, { 'Access-Control-Allow-Origin': '*' });
   }
   if (u === '/health') { res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ ok: true, rooms: rooms.size })); }
   const f = path.join(PUB, path.normalize(u).replace(/^(\.\.[\/\\])+/, ''));
