@@ -381,7 +381,7 @@ function fly(html,from,to,delay=0,dur=650,arc=30,o={}){
 }
 function drawCard(p){
   let dest=PPOS[p],o={};
-  if(p===0){const n=S.players[0].hand.length+1,ad=fanAngle(n-1,n),an=ad*Math.PI/180;dest={x:400+846*Math.sin(an),y:1152-846*Math.cos(an)};hideNewUntil=Date.now()+5000;o={w:100,rot:ad,cb:()=>{hideNewUntil=0;render();}};}
+  if(p===0){const n=S.players[0].hand.length+1,ad=fanAngle(n-1,n),an=ad*Math.PI/180,HK=HSC();dest={x:400+846*HK.k*Math.sin(an),y:1152-846*HK.k*Math.cos(an)+HK.dy};hideNewUntil=Date.now()+5000;o={w:100*HK.k,rot:ad,cb:()=>{hideNewUntil=0;render();}};}
   fly(p===0&&S.stock.length?cardSVG(S.stock[S.stock.length-1],p===0?100:50):backSVG(50),STOCKPOS,dest,0,p===0?520:650,p===0?0:30,o);
   const c=S.stock.pop();S.players[p].hand.push(c);
   if(p===0){S.newCard=c;sortHand();}
@@ -1216,6 +1216,7 @@ return `<svg class="a" style="left:0;top:0" width="800" height="430" viewBox="0 
 
 /* ---------- geometri kipas ---------- */
 const PIV={x:400,y:1152},RAD=916;
+function HSC(){const m=S&&S.players&&S.players[0]&&S.players[0].melds&&S.players[0].melds.length;if(!m)return{k:1,dy:0,t:''};const k=.8,dy=268-(1152-916*k);return{k,dy,t:`translateY(${dy.toFixed(1)}px) scale(${k}) `};}
 function fanAngle(i,n){const px=Math.min(72,520/Math.max(1,n-1));return(i-(n-1)/2)*px/(RAD-70)*180/Math.PI;}
 function fanX(i,n){return PIV.x+(RAD-70)*Math.sin(fanAngle(i,n)*Math.PI/180);}
 
@@ -1335,13 +1336,13 @@ function render(){
     for(const cw of [30,27,24,22,20,18,16]){
       const vis=Math.round(cw*.46),ch=Math.round(cw*1.4),rows=Math.max(1,Math.floor((hh+4)/(ch+8))),ws=gs.map(m=>cw+(m.ids.length-1)*vis+4);
       let r=1,cur=0,ok=true;for(const gw of ws){if(cur&&cur+4+gw>w){r++;cur=gw;}else cur+=cur?4+gw:gw;if(gw>w)ok=false;}
-      if(ok&&r<=rows||cw===16)return`<div class="a mr" style="left:${x}px;top:${y}px;width:${w}px;height:${hh}px;justify-content:${al}">${gs.map(m=>`<div class="mg">${m.ids.map((id,k)=>`<span style="display:block;margin-left:${k?vis-cw:0}px">${cardSVG(id,cw,{jk:live(id)})}</span>`).join('')}</div>`).join('')}</div>`;
+      if(ok&&r<=rows&&ch<=hh+2||cw===16)return`<div class="a mr" style="left:${x}px;top:${y}px;width:${w}px;height:${hh}px;justify-content:${al}">${gs.map(m=>`<div class="mg">${m.ids.map((id,k)=>`<span style="display:block;margin-left:${k?vis-cw:0}px">${cardSVG(id,cw,{jk:live(id)})}</span>`).join('')}</div>`).join('')}</div>`;
     }
   };
   h+=mgFit(S.players[1],4,254,80,118,'flex-start');
   h+=mgFit(S.players[2],362,60,350,64,'flex-start');
   h+=mgFit(S.players[3],716,254,80,118,'flex-end');
-  h+=mgFit(me,250,206,300,30,'center');
+  h+=mgFit(me,150,220,500,36,'center');
   /* tumpukan & joker */
   const canDraw=yt&&S.phase==='draw';
   h+=`<button class="a pile${canDraw?' glow':''}" data-a="draw" aria-label="Ambil dari tumpukan, sisa ${S.stock.length}" style="left:${dealState?370:98}px;top:${dealState?148:130}px;${stockMoving?'visibility:hidden':''}">${backSVG(60,S.stock.length+(dealState?28-dealState.n.reduce((a,b)=>a+b,0):0))}</button>`;
@@ -1358,14 +1359,15 @@ function render(){
   }
   lastDl=dl;
   /* tangan */
-  if(dealState||stockMoving){const nn=dealState?dealState.n[0]:me.hand.length;for(let i=0;i<nn;i++)h+=`<div class="hc hcd" style="z-index:${10+i};transform:rotate(${fanAngle(i,7)}deg)">${backSVG(100)}</div>`;}
+  const HS=HSC();
+  if(dealState||stockMoving){const nn=dealState?dealState.n[0]:me.hand.length;for(let i=0;i<nn;i++)h+=`<div class="hc hcd" style="z-index:${10+i};transform:${HS.t}rotate(${fanAngle(i,7)}deg)">${backSVG(100)}</div>`;}
   const n=me.hand.length,fr=yt&&S.phase==='play'&&firstRound(0);
   if(!dealState&&!stockMoving)me.hand.forEach((id,i)=>{
     const t=plan.map[id],sel=S.sel.includes(id);
     const o=t==='run'?{tint:'#DDF1FA',ring:'#2F86C4'}:t==='set'?{tint:'#FFF2CC',ring:'#D99A1E'}:t==='wait'?{tint:'#EFEDE6',ring:'#A8A08A'}:{};
     o.jk=live(id);o.isNew=id===S.newCard||(S.taken||[]).includes(id);o.dim=fr&&S.firstRanks.includes(rk(id));
     if(sel)o.out='#2F6FB3';else if(id===S.pending)o.out='#E8A33A';
-    h+=`<div class="hc" data-h="${id}" tabindex="0" role="button" aria-pressed="${sel}" style="z-index:${10+i};transform:rotate(${fanAngle(i,n)}deg)${sel?' translateY(-20px)':''}${id===S.newCard&&Date.now()<hideNewUntil?';visibility:hidden':''}">${cardSVG(id,100,o)}</div>`;
+    h+=`<div class="hc" data-h="${id}" tabindex="0" role="button" aria-pressed="${sel}" style="z-index:${10+i};transform:${HS.t}rotate(${fanAngle(i,n)}deg)${sel?' translateY(-20px)':''}${id===S.newCard&&Date.now()<hideNewUntil?';visibility:hidden':''}">${cardSVG(id,100,o)}</div>`;
   });
   h+=`<div class="a cz" id="cz" hidden><span></span></div>`;
   /* panel */
@@ -1712,7 +1714,7 @@ function olView(m){
     if(!fxOk||dealt)continue;
     if(e.t==='draw'){
       if(e.p===0){const h=S.players[0].hand,n=h.length,ad=fanAngle(n-1,n),an=ad*Math.PI/180;hideNewUntil=Date.now()+5000;S.newCard=h[n-1];
-        fly(cardSVG(h[n-1],100),STOCKPOS,{x:400+846*Math.sin(an),y:1152-846*Math.cos(an)},0,520,0,{w:100,rot:ad,cb:()=>{hideNewUntil=0;render();}});}
+        const HK=HSC();fly(cardSVG(h[n-1],100),STOCKPOS,{x:400+846*HK.k*Math.sin(an),y:1152-846*HK.k*Math.cos(an)+HK.dy},0,520,0,{w:100*HK.k,rot:ad,cb:()=>{hideNewUntil=0;render();}});}
       else fly(backSVG(50),STOCKPOS,PPOS[e.p],0,650,30);
     }else if(e.t==='take'&&old){
       const dl0=old.discard.length,dst=e.p===0?{x:400,y:244}:PPOS[e.p];
