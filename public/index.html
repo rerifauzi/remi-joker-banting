@@ -1571,8 +1571,7 @@ function start(d){
   if(d&&d.players){S=d;if(S.dseq==null)S.dseq=100;}else{lobby=true;layout();render();return;}
   if(!S.sel)S.sel=[];if(S.autoSort==null)S.autoSort=true;
   if((S.ronde||1)>=2&&S.rondeWinner!=null&&S.rondeLoser==null){const c=[0,1,2,3].filter(i=>i!==S.rondeWinner);S.rondeLoser=c.reduce((m,i)=>S.scores[i]<S.scores[m]?i:m,c[0]);save();}
-  layout();render();schedule();
-  if(S.turn!==0&&S.phase==='play')timer=setTimeout(()=>aiDiscard(S.turn),400);
+  lobby=true;layout();render();
 }
 if(typeof window!=='undefined'){
   window.claude?.hot?.snapshot?.(()=>S);
