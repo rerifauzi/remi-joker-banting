@@ -36,9 +36,9 @@ button:focus-visible,.hc:focus-visible{outline:2px solid var(--gold-soft);outlin
 .mg{display:flex;background:rgba(0,0,0,.22);box-shadow:inset 0 1px 3px rgba(0,0,0,.4);border-radius:5px;padding:2px}
 .mg svg{margin-left:-16px;display:block}.mg span svg{margin-left:0!important}
 .dlg .mg svg{margin-left:-14px}.mg svg:first-child{margin-left:0}
-.pile{background:none;padding:0;line-height:0;border-radius:6px;filter:drop-shadow(-2px 4px 3px rgba(0,0,0,.45))}
-.pile.glow{animation:glow 1.3s ease-in-out infinite}
-@keyframes glow{0%,100%{box-shadow:0 0 0 2px var(--gold-soft)}50%{box-shadow:0 0 0 5px rgba(243,210,122,.35)}}
+.pile{background:none;padding:0;line-height:0;border-radius:6px}.pile>svg{border-radius:8.3%/6%;box-shadow:-2px 4px 5px rgba(0,0,0,.45)}
+.pile.glow::after{content:'';position:absolute;inset:-1px;border-radius:7px;box-shadow:0 0 0 4px rgba(243,210,122,.55);animation:glow 1.3s ease-in-out infinite;will-change:opacity;pointer-events:none}
+@keyframes glow{0%,100%{opacity:.35}50%{opacity:1}}
 .tag{background:linear-gradient(#FFD37A,#D98E1F);box-shadow:0 2px 3px rgba(0,0,0,.4);color:#3A2402;font-size:10.5px;font-weight:900;border-radius:8px;padding:1px 0;width:48px;text-align:center;letter-spacing:.04em}
 .dz{left:234px;top:112px;width:474px;height:100px;border:2px dashed transparent;border-radius:12px;box-sizing:border-box;pointer-events:none}
 .cz{left:572px;top:200px;width:96px;height:96px;border:3px solid var(--gold);border-radius:50%;background:rgba(20,30,24,.9);display:flex;align-items:center;justify-content:center;text-align:center;font-weight:900;color:#FFE3A8;font-size:14px;line-height:1.15;z-index:900;pointer-events:none;box-sizing:border-box;padding:0 6px}
@@ -48,14 +48,14 @@ button:focus-visible,.hc:focus-visible{outline:2px solid var(--gold-soft);outlin
 .dz.empty{border-color:rgba(163,203,181,.35)}
 .dz.empty span{position:absolute;left:0;right:0;top:38px;text-align:center;font-size:12px;color:var(--muted);font-weight:700}
 .dc{background:none;padding:0;line-height:0;transition:transform .15s}
-.dc svg{display:block;filter:drop-shadow(-1px 2px 2px rgba(0,0,0,.35))}
+.dc svg{display:block;border-radius:8.3%/6%;box-shadow:-1px 2px 3px rgba(0,0,0,.35)}.dc{will-change:transform}
 .land{animation:land .35s ease-out}
 @keyframes land{from{transform:translateY(-26px) scale(1.15) rotate(-6deg);opacity:.4}to{transform:none;opacity:1}}
 .lb2{font-size:10px;color:var(--muted);font-weight:800;letter-spacing:.02em}
 .older{left:374px;top:128px;font-size:10.5px;color:var(--muted);font-weight:700}
 .arr{padding:3px 10px;border-radius:10px;border:1.5px solid #E8A33A;color:#FFD34D;font-weight:900;font-size:14px;line-height:1.2;text-align:center}.arr span{color:#F4EBD0;font-weight:700;font-size:12px}
 .hc{position:absolute;left:350px;top:236px;width:100px;height:140px;transform-origin:50px 916px;touch-action:none;cursor:grab;transition:transform .36s cubic-bezier(.2,.8,.2,1);line-height:0;will-change:transform}
-.hc svg{display:block;filter:drop-shadow(-2px 3px 3px rgba(0,0,0,.35))}
+.hc svg{display:block;border-radius:8.3%/6%;box-shadow:-2px 3px 5px rgba(0,0,0,.35)}
 .hcd{pointer-events:none}
 .hc.drag{transition:none;cursor:grabbing;z-index:999!important}
 .panel{z-index:600;left:400px;transform:translateX(-50%);top:374px;width:auto;white-space:nowrap;height:54px;border-radius:14px;background:linear-gradient(#2B1C10,#160D06);border:2px solid #C9A24A;box-shadow:inset 0 1px 0 rgba(255,230,170,.35),inset 0 -2px 4px rgba(0,0,0,.5),0 4px 10px rgba(0,0,0,.55);box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:0 9px}
@@ -86,7 +86,7 @@ button:focus-visible,.hc:focus-visible{outline:2px solid var(--gold-soft);outlin
 .ck small{display:block;font-size:16px;letter-spacing:.02em;color:#FFE9B0;text-shadow:0 2px 0 #5A3A0A;margin-bottom:4px}
 .ckb{position:absolute;left:50%;top:-26px;transform:translateX(-50%);white-space:nowrap;text-align:center;font-family:'Luckiest Guy','Nunito',sans-serif;font-size:19px;line-height:1;color:#FFD34D;letter-spacing:.05em;text-shadow:1px 1px 0 #D99A1E,2px 2px 0 #B07816,3px 3px 0 #8E5F12,4px 4px 0 #5A3A0A,4px 6px 8px rgba(0,0,0,.6);z-index:40;pointer-events:none}
 .ckb2{color:#FFD34D;font-weight:900}
-.pb.ck2{background:transparent;border:1.5px solid var(--gold);color:#FFD34D;animation:ckp 1s ease-in-out infinite alternate}@keyframes ckp{from{box-shadow:0 0 0 0 rgba(255,211,77,0)}to{box-shadow:0 0 12px 3px rgba(255,211,77,.7)}}
+.pb.ck2{background:transparent;border:1.5px solid var(--gold);color:#FFD34D;position:relative}.pb.ck2::after{content:'';position:absolute;inset:-2px;border-radius:11px;box-shadow:0 0 12px 3px rgba(255,211,77,.7);animation:ckp 1s ease-in-out infinite alternate;will-change:opacity;pointer-events:none}@keyframes ckp{from{opacity:0}to{opacity:1}}
 .logo{left:330px;top:0;width:250px;height:76px;pointer-events:none}
 .lob{left:0;top:0;width:800px;height:430px;overflow:hidden;background:radial-gradient(ellipse at 50% 38%,#2E9A63 0%,#17633D 45%,#0A2E1C 100%)}
 .lob .pat{position:absolute;inset:0;opacity:.07;background-image:radial-gradient(circle at 20px 20px,#fff 2px,transparent 3px);background-size:40px 40px}
@@ -169,7 +169,7 @@ button:focus-visible,.hc:focus-visible{outline:2px solid var(--gold-soft);outlin
 .rules td,.rules th{border-bottom:1px solid #2C4A3A;padding:1px 3px;text-align:left}
 .menu{right:12px;top:56px;width:180px;display:flex;flex-direction:column;gap:6px;padding:10px;z-index:1001}
 .menu button{height:36px;border-radius:8px;background:#1F3328;font-size:13.5px;font-weight:800;text-align:left;padding:0 12px}
-@media (prefers-reduced-motion: reduce){.hc,.dc,.sw,.sw::after{transition:none}.land,.pile.glow{animation:none}}
+@media (prefers-reduced-motion: reduce){.hc,.dc,.sw,.sw::after{transition:none}.land,.pile.glow::after,.pb.ck2::after{animation:none}}
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <clipPath id="cc"><rect x="0" y="0" width="60" height="84" rx="5"/></clipPath>
@@ -1169,6 +1169,14 @@ function lobbyHTML(){
 </div>`;
 }
 function hasSave(){try{const t=localStorage.getItem(KEY);if(!t)return false;const d=JSON.parse(t);return !!(d&&d.players&&d.phase!=='gameOver');}catch(e){return false;}}
+function patchScene(root,h){
+  const tp=document.createElement('template');tp.innerHTML=h;
+  const nw=[...tp.content.children],old=[...root.children],pool={};
+  old.forEach(n=>{const k=n.outerHTML;(pool[k]||(pool[k]=[])).push(n);});
+  const want=nw.map(n=>{const l=pool[n.outerHTML];return l&&l.length?l.shift():n;});
+  const keep=new Set(want);old.forEach(n=>{if(!keep.has(n))n.remove();});
+  want.forEach((n,i)=>{if(root.children[i]!==n)root.insertBefore(n,root.children[i]||null);});
+}
 function render(){
   if(typeof document==='undefined'||!document.getElementById)return;
   const st_=document.getElementById('scene');if(!st_)return;
@@ -1253,7 +1261,7 @@ function render(){
   if(S.offer&&!ended)h+=`<div class="a ov"><div class="dlg" style="width:470px"><h2>Kartu yang ikut terambil bisa jadi susunan</h2><div class="sub">Turunkan sekarang ke meja, atau masukkan ke tangan dan atur sendiri.</div><div style="display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 12px">${S.offer.melds.map(ids=>`<div class="mg" style="padding:4px">${ids.map(id=>cardSVG(id,40,{jk:live(id),out:S.offer.extra.includes(id)?'#E8A33A':null})).join('')}</div>`).join('')}</div><div style="display:flex;gap:8px"><button class="pb blue" data-a="offerLay" style="flex:1">Turunkan</button><button class="pb dim" data-a="offerHand" style="flex:1">Masuk tangan</button></div><div class="sub" style="margin:8px 0 0">Bingkai kuning: kartu yang ikut terambil dari buangan.</div></div></div>`;
   if(showKl)h+=klasemenHTML();
   if(ended&&!showKl&&!closingAnim)h+=summaryHTML();
-  st_.innerHTML=h;
+  patchScene(st_,h);
   st_.querySelectorAll('.ov>.dlg').forEach(sd=>{if(sd.classList.contains('kls'))return;sd.style.flexShrink='0';const hh=sd.offsetHeight,sc=Math.min(1,414/hh);if(sc<1)sd.style.transform=`scale(${sc.toFixed(3)})`;});
   try{smoothAfter(st_);}catch(e){}
   if(showKl)klApply();
