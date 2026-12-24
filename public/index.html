@@ -956,7 +956,7 @@ function loadSet(){try{const t=localStorage.getItem(KEY+'-set');if(t){const d=JS
 function saveSet(){try{localStorage.setItem(KEY+'-set',JSON.stringify(SET));}catch(e){}}
 function avIdx(i){return ONLINE&&ONLINE.inGame&&ONLINE.avs?ONLINE.avs[i]:(SET.av[i]??i);}
 const avOf=i=>avatarSVG(avIdx(i)%AVS.length,72);
-const APPVER='24.12.1';
+const APPVER='24.12.2';
 let showAvPick=false;
 function settingsHTML(){
   if(showAvPick)return `<div class="a ov"><div class="dlg avp"><h2>Pilih avatar Anda</h2><div class="avg">${AVS.map((_,k)=>`<button class="sav${(SET.av[0]%AVS.length)===k?' on':''}" data-a="av:0:${k}" aria-label="Avatar ${k+1}">${avatarSVG(k,88)}</button>`).join('')}</div><button class="pb dim" data-a="avpick">Batal</button></div></div>`;
@@ -1394,7 +1394,7 @@ function render(){
   h+=`<div class="box me${S.turn===0&&!ended?' on':''}"><small>${S.cekih&&S.cekih[0]?`<span class="ckb2">${(S.cekihType||[])[0]==='depan'?'CEKIH DEPAN':'CEKIH'}</span> `:''}${title(0)?`<span class="tt2 ${title(0).c}">${title(0).ic}${title(0).t}</span> `:''}${S.turn===0&&!ended?'Giliran Anda':'Anda'}</small><b>${sgn(S.scores[0])}</b></div>`;
   h+=`<button class="sb${S.sortBy==='suit'?' on':''}" data-a="sort:suit" aria-label="Urutkan seri">${mini(['1','2','3'],[1,1,1])}</button><button class="sb${S.sortBy==='rank'?' on':''}" data-a="sort:rank" aria-label="Urutkan kartu sama">${mini(['7','7','7'],[0,1,0])}</button></div></div>`;
   /* lapisan atas */
-  if(menuOpen)h+=`<div class="a dlg menu">${ONLINE&&ONLINE.inGame?`<button data-a="ol:leave">Keluar meja</button>${ONLINE.room&&ONLINE.room.seat===ONLINE.room.host?`<button data-a="ol:restart">${confirmNew?'Yakin? Ketuk lagi':'Main baru'}</button>`:''}`:`<button data-a="lobby">Menu utama</button><button data-a="new">${confirmNew?'Yakin? Ketuk lagi':'Main baru'}</button>`}<button data-a="menu">Tutup</button></div>`;
+  if(menuOpen)h+=`<div class="a dlg menu">${ONLINE&&ONLINE.inGame?`<button data-a="ol:leave">Keluar meja</button>${ONLINE.room&&ONLINE.room.seat===ONLINE.room.host?`<button data-a="ol:restart">${confirmNew?'Yakin? Ketuk lagi':'Main baru'}</button>`:''}`:`<button data-a="lobby">Menu utama</button><button data-a="new">${confirmNew?'Yakin? Ketuk lagi':'Main baru'}</button>`}</div>`;
   if(showSet)h+=settingsHTML();
   if(showStat)h+=statsHTML();
   if(showRules)h+=`<div class="a ov">${rulesHTML()}</div>`;
@@ -1601,6 +1601,7 @@ function load(){try{const t=localStorage.getItem(KEY);if(!t)return false;const d
 if(typeof document!=='undefined'&&document.addEventListener){
   document.addEventListener('click',e=>{
     if(noClick){noClick=false;return;}
+    if(menuOpen&&!lobby&&!e.target.closest('.dlg.menu,[data-a="menu"]')){menuOpen=false;confirmNew=false;render();return;}
     const b=e.target.closest('[data-a],[data-d]');if(!b||b.disabled)return;
     if(b.dataset.a){if(b.dataset.a!=='draw')sfx('click');act(b.dataset.a);}else{sfx('tick');onDiscard(+b.dataset.d);}
   });
