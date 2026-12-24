@@ -246,7 +246,7 @@ function handle(ws, m) {
       if (E.firstRound(seat)) return fail('Giliran pertama hanya boleh ambil dari tumpukan.');
       const r = E.takeWithPair(seat, m.idx | 0, (m.pair || []).map(x => x | 0));
       if (r !== true) { broadcast(room); return fail(r); }
-      if (Array.isArray(m.extra) && m.extra.length && E.S.phase === 'play') { const r2 = E.layMeld(seat, m.extra.map(x => x | 0)); if (r2 !== true) fail(r2); }
+      if (Array.isArray(m.extra) && m.extra.length && E.S.phase === 'play') { const ex = m.extra.map(x => x | 0).filter(i => E.S.players[seat].hand.includes(i)); if (ex.length >= 3) { const r2 = E.layMeld(seat, ex); if (r2 !== true) fail(r2); } }
       break;
     }
     case 'lay': {
